@@ -39,7 +39,7 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
   var href=it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#');
   return '<div class="card"><a class="row" href="'+esc(href)+'">'+
    (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
-   '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+esc(it.due)+' 期限・'+daysLabel(it.days)+'</span></div></div>'+
+   '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
    '<div class="chev">›</div></a></div>'}).join('');
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
