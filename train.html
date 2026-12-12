@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乗り換え案内</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px 18px 28px;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: #222; background: #fff;
+    max-width: 520px; margin-left: auto; margin-right: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  .title { font-size: 20px; font-weight: 700; color: #00418E; }
+  .pin-badge {
+    font-size: 11px; font-weight: 700; color: #fff; background: #E6007E;
+    border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  }
+  .shown-at { font-size: 12px; color: #777; margin-top: 4px; }
+  .divider { height: 2px; background: #E6007E; border-radius: 2px; margin: 12px 0 14px; }
+  .route-head {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 22px; font-weight: 700; color: #00418E;
+  }
+  .line-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px; color: #fff; font-weight: 800;
+    flex: none;
+  }
+  .badge-ko { background: #E6007E; font-size: 9.5px; }
+  .badge-s  { background: #80C241; font-size: 13px; }
+  .next-badge {
+    font-size: 13px; font-weight: 700; color: #fff; background: #E6007E;
+    border-radius: 999px; padding: 3px 12px; margin-left: 5px; white-space: nowrap;
+  }
+  .time-line { font-size: 22px; font-weight: 700; color: #00418E; margin-top: 3px; }
+  .meta { font-size: 13px; color: #777; margin-top: 3px; }
+  .legs { margin-top: 10px; font-size: 15px; line-height: 1.9; }
+  .legs .pf { color: #777; font-size: 12.5px; }
+  .legs .leg-info { color: #666; font-size: 13.5px; }
+  .wait-keio { color: #B0005A; font-size: 13px; font-weight: 600; }
+  .wait-toei { color: #4E8A1E; font-size: 13px; font-weight: 600; }
+  .no-detail { margin-top: 10px; font-size: 14px; color: #666; line-height: 1.8; }
+  .status { text-align: center; font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .status-normal { color: #4E8A1E; }
+  .status-delayed { color: #D32F2F; }
+  .status-unknown { color: #888; }
+  .status-links { text-align: center; font-size: 13px; margin-top: 8px; }
+  .status-links a { color: #00418E; margin: 0 8px; }
+  button.refresh {
+    display: block; width: 100%; margin-top: 16px; padding: 13px;
+    border: none; border-radius: 12px; background: #00418E; color: #fff;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  button.refresh:disabled { background: #9db8d6; }
+  .note { text-align: center; font-size: 12px; color: #888; margin-top: 8px; }
+  .prev-link { text-align: center; font-size: 13px; margin-top: 14px; }
+  .prev-link a { color: #00418E; }
+  .error { color: #D32F2F; font-size: 14px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="head">
+  <div class="title">🚃 乗り換え案内</div>
+  <div class="pin-badge">📌 固定中</div>
+</div>
+<div class="shown-at" id="shownAt"></div>
+<div id="content"></div>
+<div class="divider"></div>
+<div class="status" id="status"></div>
+<div class="status-links">
+  <a href="https://www.keio.co.jp/unkou/unkou_pc.html">京王線の運行情報</a>
+  <a href="https://www.kotsu.metro.tokyo.jp/subway/shinjuku/">都営新宿線の運行情報</a>
+</div>
+<button class="refresh" id="refreshBtn">最新の案内に更新</button>
+<div class="note">下にスワイプして更新でも最新になります</div>
+<div class="prev-link" id="prevLink" style="display:none">
+  <a href="#" id="prevAnchor">前回の案内に戻る</a>
+</div>
+
+<script>
+var EXEC = 'https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
+var LS_KEY = 'trainSnapshotStoreV1';
+var current = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function toMin(t) {
+  var p = String(t).split(':');
+  return Number(p[0]) * 60 + Number(p[1]);
+}
+function diffMin(a, b) { // b - a (分)。日付またぎ対応
+  var d = toMin(b) - toMin(a);
+  if (d < 0) d += 1440;
+  return d;
+}
+function durationText(dep, arr) {
+  var d = diffMin(dep, arr);
+  if (d >= 60) return Math.floor(d / 60) + '時間' + (d % 60 ? (d % 60) + '分' : '');
+  return d + '分';
+}
+function waitClass(line) {
+  return (line === '京王新線' || line === '都営新宿線') ? 'wait-toei' : 'wait-keio';
+}
+
+function trainHtml(train, isNext) {
+  var h = '';
+  h += '<div class="route-head">'
+     + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
+     + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
+     + (isNext ? '<span class="next-badge">次便</span>' : '')
+     + '</div>';
+  h += '<div class="time-line">' + esc(train.dep) + ' 発／' + esc(train.arr) + ' 着</div>';
+  var meta = [];
+  if (train.transfers != null) meta.push('乗換' + train.transfers + '回');
+  meta.push('所要' + durationText(train.dep, train.arr));
+  if (train.fare) meta.push(train.fare + '円');
+  if (train.estimate) meta.push('到着は目安');
+  h += '<div class="meta">' + esc(meta.join('・')) + '</div>';
+
+  if (train.legs && train.legs.length) {
+    h += '<div class="legs">';
+    train.legs.forEach(function (leg, i) {
+      if (i === 0) {
+        h += '<div><b>' + esc(leg.dep) + '</b> ' + esc(leg.from)
+           + (leg.pf ? ' <span class="pf">' + esc(leg.pf) + '番ホーム</span>' : '')
+           + '　' + esc(leg.line) + ' ' + esc(leg.type) + ' ' + esc(leg.dest) + '行</div>';
+      } else {
+        var prev = train.legs[i - 1];
+        h += '<div><b>' + esc(prev.arr) + '</b> ' + esc(prev.to) + ' 着 → <b>' + esc(leg.dep) + '</b> 発 '
+           + '<span class="' + waitClass(leg.line) + '">乗換 待ち' + diffMin(prev.arr, leg.dep) + '分</span></div>';
+        h += '<div class="leg-info">　' + esc(leg.line) + ' ' + esc(leg.type) + ' ' + esc(leg.dest) + '行'
+           + (leg.through ? '（' + esc(leg.through) + '）' : '') + '</div>';
+      }
+      if (i === train.legs.length - 1) {
+        h += '<div><b>' + esc(leg.arr) + '</b> ' + esc(leg.to) + ' 着</div>';
+      }
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="no-detail">'
+       + (train.fixedText ? esc(train.fixedText) + '<br>' : '')
+       + '詳細を取得できませんでした</div>';
+  }
+  return h;
+}
+
+function render(snap) {
+  current = snap;
+  document.getElementById('shownAt').textContent =
+    'ウィジェット表示時点 ' + (snap.shownAt || '') + ' の内容です';
+  var parts = (snap.trains || []).map(function (t, i) { return trainHtml(t, i > 0); });
+  document.getElementById('content').innerHTML =
+    '<div class="divider"></div>' + parts.join('<div class="divider"></div>');
+  var st = document.getElementById('status');
+  if (snap.status && snap.status.text) {
+    st.textContent = snap.status.text;
+    st.className = 'status ' + (snap.status.delayed ? 'status-delayed'
+      : snap.status.unknown ? 'status-unknown' : 'status-normal');
+  } else {
+    st.textContent = '';
+  }
+  updatePrevLink();
+}
+
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveStore(store) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function snapId(snap) {
+  if (!snap || !snap.trains || !snap.trains[0]) return '';
+  return (snap.shownAt || '') + '|' + snap.trains[0].dep;
+}
+// 新しいスナップショットを表示する時、前の表示を「前回」として保持する
+function adopt(snap) {
+  var store = loadStore();
+  if (store.cur && snapId(store.cur) !== snapId(snap)) store.prev = store.cur;
+  store.cur = snap;
+  saveStore(store);
+  render(snap);
+}
+function updatePrevLink() {
+  var store = loadStore();
+  var show = store.prev && snapId(store.prev) !== snapId(current);
+  document.getElementById('prevLink').style.display = show ? '' : 'none';
+  if (show) {
+    document.getElementById('prevAnchor').textContent =
+      '前回の案内に戻る（' + (store.prev.shownAt || '') + ' 表示・'
+      + (store.prev.trains && store.prev.trains[0] ? store.prev.trains[0].dep : '') + '発）';
+  }
+}
+document.getElementById('prevAnchor').addEventListener('click', function (ev) {
+  ev.preventDefault();
+  var store = loadStore();
+  if (!store.prev) return;
+  var tmp = store.cur;
+  store.cur = store.prev;
+  store.prev = tmp;
+  saveStore(store);
+  render(store.cur);
+  try {
+    history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(store.cur)));
+  } catch (e) {}
+});
+
+function fetchLatest() {
+  var btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  btn.textContent = '更新中…';
+  return fetch(EXEC + '?file=traindata')
+    .then(function (r) { return r.json(); })
+    .then(function (snap) {
+      if (!snap || !snap.trains) throw new Error('bad data');
+      // サーバー側で運行情報が取れなかった時は、表示中の運行情報をそのまま残す
+      if (snap.status && snap.status.unknown && current && current.status
+          && !current.status.unknown) {
+        snap.status = current.status;
+      }
+      adopt(snap);
+      try {
+        history.replaceState(null, '', '#' + encodeURIComponent(JSON.stringify(snap)));
+      } catch (e) {}
+    })
+    .catch(function () {
+      document.getElementById('shownAt').textContent =
+        '最新の案内を取得できませんでした（表示中の内容はそのままです）';
+    })
+    .then(function () {
+      btn.disabled = false;
+      btn.textContent = '最新の案内に更新';
+    });
+}
+document.getElementById('refreshBtn').addEventListener('click', fetchLatest);
+
+(function init() {
+  var snap = null;
+  if (location.hash.length > 1) {
+    try { snap = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  }
+  var nav = (performance.getEntriesByType &&
+             performance.getEntriesByType('navigation')[0]) || {};
+  if (nav.type === 'reload') {
+    // 下スワイプ更新: まず固定表示を出してから最新を取りに行く
+    if (snap) adopt(snap);
+    fetchLatest();
+  } else if (snap && snap.trains) {
+    adopt(snap);
+  } else {
+    fetchLatest();
+  }
+})();
+</script>
+</body>
+</html>
