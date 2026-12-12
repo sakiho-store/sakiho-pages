@@ -42,7 +42,8 @@ else fetch(API+'?file=todaylistings&key='+encodeURIComponent(key)).then(function
  else document.getElementById('list').innerHTML=items.map(function(it){
   var meta=[it.sku,it.price?'$'+it.price:'','日本時間 '+fmt(it.startTime,'Asia/Tokyo'),'eBay時間 '+fmt(it.startTime,'America/Los_Angeles')].filter(Boolean).join(' ・ ');
   if(it.relist)meta+=' ・ <span class="note">再出品のため件数に含めていません</span>';
-  return '<div class="card'+(it.relist?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
+  if(it.cancelled)meta+=' ・ <span class="note">出品取消のため件数に含めていません</span>';
+  return '<div class="card'+((it.relist||it.cancelled)?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
    +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F7E3B8;flex:none"></div>')
    +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
  }).join('');
