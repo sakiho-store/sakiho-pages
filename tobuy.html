@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To Buy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#FFF7F0;color:#222}
+header{position:sticky;top:0;background:#FFF7F0;padding:16px 16px 8px;display:flex;align-items:center;gap:10px}
+.icon{width:40px;height:40px;border-radius:12px;background:#FFE3C2;display:flex;align-items:center;justify-content:center;font-size:20px}
+h1{font-size:22px;margin:0;color:#B25B00}.badge{margin-left:auto;background:#E53935;color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
+.badge.zero{background:#F08C00}
+main{padding:8px 16px 70px}.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#FFE3C2}
+.name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
+.due{font-weight:700}.due.urgent{color:#E53935}.chev{margin-left:auto;color:#ccc;font-size:22px}
+.empty{text-align:center;color:#B25B00;padding:48px 0;font-weight:700}
+footer{position:fixed;right:16px;bottom:14px;color:#999;font-size:13px}
+.fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,247,240,0) 0%,rgba(255,247,240,.32) 45%,rgba(255,247,240,.82) 80%,#FFF7F0 100%)}
+</style></head><body>
+<header><div class="icon">🛒</div><h1>To Buy</h1><div class="badge" id="badge">…</div></header>
+<main id="list"><div class="empty">読み込み中…</div></main>
+<div class="fade" id="fade" style="display:none"></div>
+<footer id="updated"></footer>
+<script>
+var key=new URLSearchParams(location.search).get('key')||'';
+var API='https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function daysLabel(d){return d<0?'期限切れ':d===0?'今日まで':'あと'+d+'日'}
+function updateFade(){var f=document.getElementById('fade');var max=document.documentElement.scrollHeight-innerHeight;
+ if(max<=10){f.style.display='none';return}var remain=max-scrollY;f.style.display='block';f.style.opacity=Math.min(1,remain/160)}
+addEventListener('scroll',updateFade);
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットのTo Buyをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
+else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+ var p=d.purchase||{count:0,items:[]};
+ var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='badge zero';
+ document.getElementById('updated').textContent='↻ '+String(d.updated||'').split(' ')[1];
+ if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 要仕入れなし</div>';return}
+ document.getElementById('list').innerHTML=p.items.map(function(it){
+  var href=it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#');
+  return '<div class="card"><a class="row" href="'+esc(href)+'">'+
+   (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
+   '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+esc(it.due)+' 期限・'+daysLabel(it.days)+'</span></div></div>'+
+   '<div class="chev">›</div></a></div>'}).join('');
+ updateFade();
+}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+</script></body></html>
