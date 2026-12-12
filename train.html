@@ -24,6 +24,12 @@
     background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
     text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
   }
+  .timetable-banner {
+    display: block; width: 100%; border: none; cursor: pointer;
+    background: #E67E00; color: #fff; font-weight: 700; font-size: 16px;
+    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
+  }
+  .timetable-banner.done { background: #4E8A1E; }
   .divider { height: 2px; background: #E6007E; border-radius: 2px; margin: 12px 0 14px; }
   .route-head {
     display: flex; align-items: center; gap: 5px;
@@ -72,6 +78,7 @@
   <div class="pin-badge">📌 固定中</div>
 </div>
 <div class="delay-banner" id="delayBanner" style="display:none"></div>
+<button class="timetable-banner" id="timetableBanner" style="display:none">ダイヤ改正あり → タップで更新</button>
 <div class="shown-at" id="shownAt"></div>
 <div id="content"></div>
 <div class="divider"></div>
@@ -253,6 +260,44 @@ function fetchLatest() {
     });
 }
 document.getElementById('refreshBtn').addEventListener('click', fetchLatest);
+
+// ダイヤ改正チェック: 表示中の電車は固定のまま、差があれば帯だけ出す
+function checkTimetable() {
+  fetch(EXEC + '?file=traincheck')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.ok && data.changed) {
+        document.getElementById('timetableBanner').style.display = '';
+      }
+    })
+    .catch(function () { /* チェック失敗時は帯を出さない */ });
+}
+function updateTimetable() {
+  var banner = document.getElementById('timetableBanner');
+  banner.textContent = '更新中…';
+  banner.disabled = true;
+  fetch(EXEC + '?file=trainupdate')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (data && data.ok && data.updated) {
+        banner.textContent = '新しいダイヤに更新しました';
+        banner.className = 'timetable-banner done';
+        setTimeout(function () { banner.style.display = 'none'; }, 4000);
+        fetchLatest();
+      } else if (data && data.ok && !data.changed) {
+        banner.style.display = 'none';
+      } else {
+        banner.textContent = '更新できませんでした。もう一度タップしてください';
+        banner.disabled = false;
+      }
+    })
+    .catch(function () {
+      banner.textContent = '更新できませんでした。もう一度タップしてください';
+      banner.disabled = false;
+    });
+}
+document.getElementById('timetableBanner').addEventListener('click', updateTimetable);
+checkTimetable();
 
 (function init() {
   var snap = null;
