@@ -20,6 +20,10 @@
     border-radius: 999px; padding: 3px 10px; white-space: nowrap;
   }
   .shown-at { font-size: 12px; color: #777; margin-top: 4px; }
+  .delay-banner {
+    background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
+    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
+  }
   .divider { height: 2px; background: #E6007E; border-radius: 2px; margin: 12px 0 14px; }
   .route-head {
     display: flex; align-items: center; gap: 5px;
@@ -67,6 +71,7 @@
   <div class="title">🚃 乗り換え案内</div>
   <div class="pin-badge">📌 固定中</div>
 </div>
+<div class="delay-banner" id="delayBanner" style="display:none"></div>
 <div class="shown-at" id="shownAt"></div>
 <div id="content"></div>
 <div class="divider"></div>
@@ -159,12 +164,21 @@ function render(snap) {
   document.getElementById('content').innerHTML =
     '<div class="divider"></div>' + parts.join('<div class="divider"></div>');
   var st = document.getElementById('status');
+  var banner = document.getElementById('delayBanner');
   if (snap.status && snap.status.text) {
     st.textContent = snap.status.text;
     st.className = 'status ' + (snap.status.delayed ? 'status-delayed'
       : snap.status.unknown ? 'status-unknown' : 'status-normal');
   } else {
     st.textContent = '';
+  }
+  if (snap.status && snap.status.delayed) {
+    banner.textContent = snap.status.text;
+    banner.style.display = '';
+    document.body.style.background = '#FDECEA';
+  } else {
+    banner.style.display = 'none';
+    document.body.style.background = '#fff';
   }
   updatePrevLink();
 }
