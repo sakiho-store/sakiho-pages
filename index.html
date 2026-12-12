@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>未返信</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #F7F8FA;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+        color: #262A34;
+        padding: 24px 20px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        box-sizing: border-box;
+      }
+      .head { display: flex; align-items: center; gap: 12px; }
+      .icon {
+        width: 44px; height: 44px; border-radius: 12px; background: #E2EEFF;
+        text-align: center; line-height: 44px; font-size: 22px; flex: none;
+      }
+      h1 { font-size: 26px; margin: 0; }
+      .pill {
+        margin-left: auto; background: #DA303E; color: #fff; font-weight: 700;
+        font-size: 17px; border-radius: 18px; padding: 6px 18px; flex: none;
+      }
+      .pill.zero { background: #1E9E5A; }
+      .pill.loading { background: #A7AFBC; }
+      .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
+      .card {
+        background: #fff; border: 1px solid #E4E8F0; border-radius: 16px;
+        padding: 16px; margin-bottom: 14px; transition: opacity .3s;
+      }
+      .row {
+        display: flex; gap: 14px; align-items: center;
+        text-decoration: none; color: inherit;
+      }
+      .col { flex: 1; min-width: 0; }
+      .chev { color: #A7AFBC; font-size: 24px; flex: none; }
+      .row img, .noimg {
+        width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+        background: #E2EEFF; text-align: center; line-height: 64px;
+        font-size: 28px; flex: none;
+      }
+      .summary { font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+      .age { font-size: 13px; font-weight: 700; margin-top: 8px; }
+      .done {
+        width: 100%; margin-top: 14px; background: #E8F7EE;
+        border: 1px solid #1E9E5A; color: #1E9E5A; font-weight: 700;
+        font-size: 14px; border-radius: 10px; padding: 11px 4px; cursor: pointer;
+      }
+      .done:disabled { opacity: .5; }
+      .note { color: #767E8C; font-size: 13px; text-align: center; margin-top: 18px; }
+      .clear {
+        background: #E7F6EE; color: #1E9E5A; font-weight: 700; font-size: 18px;
+        text-align: center; border-radius: 16px; padding: 36px 16px;
+      }
+      .clear span { color: #767E8C; font-weight: 400; font-size: 13px; }
+      .state {
+        background: #fff; border: 1px solid #E4E8F0; border-radius: 16px;
+        padding: 36px 20px; text-align: center;
+      }
+      .state .msg { font-weight: 700; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+      .state .detail { color: #767E8C; font-size: 13px; line-height: 1.6; margin-top: 8px; }
+      .state .actions { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+      .state button, .state a.btn {
+        display: block; width: 100%; box-sizing: border-box; text-align: center;
+        font-weight: 700; font-size: 14px; border-radius: 10px; padding: 12px 4px;
+        cursor: pointer; text-decoration: none; font-family: inherit;
+      }
+      .state .retry { background: #E2EEFF; border: 1px solid #2F6FDE; color: #2F6FDE; }
+      .state .direct { background: #fff; border: 1px solid #C9D2E0; color: #262A34; }
+      .fade {
+        position: fixed; left: 0; right: 0; bottom: 0; height: 180px; z-index: 2;
+        pointer-events: none; opacity: 0; transition: opacity .25s;
+        background: linear-gradient(to bottom, rgba(247,248,250,0) 0%, rgba(247,248,250,.32) 45%, rgba(247,248,250,.82) 80%, #F7F8FA 100%);
+      }
+      .upd {
+        position: fixed; right: 20px; z-index: 3; color: #767E8C; font-size: 13px;
+        bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      #undo {
+        position: fixed; left: 20px; right: 20px; z-index: 4; background: #262A34;
+        color: #fff; border-radius: 12px; padding: 14px 16px; display: none;
+        justify-content: space-between; align-items: center; font-size: 14px;
+        bottom: calc(56px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      #undo button {
+        background: none; border: none; color: #8FC1FF; font-weight: 700;
+        font-size: 14px; cursor: pointer; font-family: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <div class="icon" aria-hidden="true">✉️</div>
+      <h1>未返信</h1>
+      <span class="pill loading" id="count">…</span>
+    </div>
+    <p class="sub">対応が終わったものは「対応済みにする」で消せます</p>
+    <div id="content">
+      <div class="state"><div class="msg">読み込み中…</div></div>
+    </div>
+    <div class="fade" id="fade"></div>
+    <div class="upd" id="upd"></div>
+    <div id="undo"><span>対応済みにしました</span><button type="button" id="undoBtn">元に戻す</button></div>
+
+    <script>
+      // Apps Script の HtmlService ページを iframe で埋め込むと、Scriptable 経由の
+      // アプリ内ブラウザでは Google 側の埋め込みが止まって真っ白になるため、
+      // JSON（file=actiondata）だけを取得してこのページ自体で描画する。
+      // 鍵はページ内に書かず、開くときの URL（?key=… または #key=…）で受け取る。
+      var EXEC = 'https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
+      var KEY = new URLSearchParams(location.search).get('key') ||
+        new URLSearchParams(location.hash.replace(/^#/, '')).get('key') || '';
+
+      var contentEl = document.getElementById('content');
+      var countEl = document.getElementById('count');
+      var lastId = null;
+      var lastCard = null;
+      var undoTimer = null;
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function updateFade() {
+        var el = document.getElementById('fade');
+        var rest = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+        el.style.opacity = rest > 8 ? Math.min(1, rest / 150) : 0;
+      }
+      window.addEventListener('scroll', updateFade, { passive: true });
+      window.addEventListener('resize', updateFade);
+
+      function setCount(n) {
+        countEl.textContent = n + '件';
+        countEl.className = 'pill' + (n === 0 ? ' zero' : '');
+      }
+
+      function showState(msg, detail, withActions) {
+        countEl.textContent = '…';
+        countEl.className = 'pill loading';
+        var actions = '';
+        if (withActions) {
+          actions = '<div class="actions">' +
+            '<button type="button" class="retry" id="retryBtn">もう一度読み込む</button>' +
+            '<a class="btn direct" target="_blank" rel="noopener" href="' +
+              esc(EXEC + '?file=unreplied&key=' + encodeURIComponent(KEY)) +
+            '">未返信ページを直接開く</a></div>';
+        }
+        contentEl.innerHTML = '<div class="state"><div class="msg">' + esc(msg) + '</div>' +
+          (detail ? '<div class="detail">' + esc(detail) + '</div>' : '') + actions + '</div>';
+        var retry = document.getElementById('retryBtn');
+        if (retry) retry.addEventListener('click', load);
+        updateFade();
+      }
+
+      function callDismiss(id, undo) {
+        return fetch(EXEC + '?file=dismiss&key=' + encodeURIComponent(KEY) +
+          '&id=' + encodeURIComponent(id) + (undo ? '&undo=1' : ''))
+          .then(function (r) { return r.json(); });
+      }
+
+      function dismiss(btn) {
+        var card = btn.closest('.card');
+        var id = card.getAttribute('data-id');
+        btn.disabled = true;
+        callDismiss(id, false).then(function (r) {
+          if (!r.ok) throw new Error(r.error || '失敗');
+          lastId = id;
+          lastCard = card;
+          card.style.opacity = '0';
+          setTimeout(function () { card.style.display = 'none'; updateFade(); }, 300);
+          setCount(Math.max(0, parseInt(countEl.textContent, 10) - 1));
+          var undoEl = document.getElementById('undo');
+          undoEl.style.display = 'flex';
+          clearTimeout(undoTimer);
+          undoTimer = setTimeout(function () { undoEl.style.display = 'none'; }, 8000);
+        }).catch(function (e) {
+          btn.disabled = false;
+          showInlineError(btn, '消せませんでした: ' + e.message);
+        });
+      }
+
+      function showInlineError(btn, msg) {
+        var note = btn.parentNode.querySelector('.err');
+        if (!note) {
+          note = document.createElement('p');
+          note.className = 'note err';
+          note.style.color = '#DA303E';
+          btn.parentNode.appendChild(note);
+        }
+        note.textContent = msg;
+      }
+
+      document.getElementById('undoBtn').addEventListener('click', function () {
+        if (!lastId) return;
+        var id = lastId;
+        callDismiss(id, true).then(function (r) {
+          if (!r.ok) throw new Error(r.error || '失敗');
+          if (lastCard) {
+            lastCard.style.display = '';
+            lastCard.style.opacity = '1';
+            var b = lastCard.querySelector('.done');
+            if (b) b.disabled = false;
+          }
+          setCount(parseInt(countEl.textContent, 10) + 1);
+          document.getElementById('undo').style.display = 'none';
+          lastId = null;
+          lastCard = null;
+          updateFade();
+        }).catch(function () {
+          document.querySelector('#undo span').textContent = '戻せませんでした';
+        });
+      });
+
+      function render(data) {
+        var messages = data.messages || {};
+        var items = messages.items || [];
+        var count = messages.count || 0;
+        setCount(count);
+        var updated = String(data.updated || '');
+        document.getElementById('upd').textContent =
+          updated ? '↻ ' + updated.split(' ').pop() : '';
+
+        if (data.messagesError) {
+          contentEl.innerHTML = '<p class="note">取得できませんでした：' +
+            esc(data.messagesError) + '</p>';
+          updateFade();
+          return;
+        }
+        if (count === 0) {
+          contentEl.innerHTML = '<div class="clear">✓ 未返信なし<br>' +
+            '<span>返信待ちはありません</span></div>';
+          updateFade();
+          return;
+        }
+        var cards = items.map(function (it) {
+          var age = it.hours < 1 ? '1時間以内' : it.hours + '時間前';
+          var ageColor = it.hours >= 12 ? '#DA303E' : '#767E8C';
+          var img = it.imageUrl
+            ? '<img src="' + esc(it.imageUrl) + '" alt="">'
+            : '<div class="noimg" aria-hidden="true">✉️</div>';
+          // 個別会話への直行リンク（通知メール由来）がデータに含まれていればそれを使い、
+          // 無ければメッセージボックス入口へ。リンク形式はサーバー側が決める。
+          var replyUrl = it.replyUrl || it.link || '';
+          if (replyUrl.indexOf('https://www.ebay.com/') !== 0) {
+            replyUrl = 'https://www.ebay.com/cnt/ViewMessage';
+          }
+          var sender = it.sender ? esc(it.sender) + ' ・ ' : '';
+          return '<div class="card" data-id="' + esc(it.id) + '">' +
+            '<a class="row" href="' + esc(replyUrl) + '" target="_blank" rel="noopener">' + img +
+            '<div class="col"><div class="summary">' + esc(it.summary) + '</div>' +
+            '<div class="age" style="color:' + ageColor + '">' + sender + age + '</div></div>' +
+            '<span class="chev" aria-hidden="true">›</span></a>' +
+            '<button type="button" class="done">✓ 対応済みにする</button></div>';
+        }).join('');
+        contentEl.innerHTML = cards +
+          '<p class="note">新しいメッセージが来たら、また表示されます</p>';
+        Array.prototype.forEach.call(contentEl.querySelectorAll('.done'), function (btn) {
+          btn.addEventListener('click', function () { dismiss(btn); });
+        });
+        updateFade();
+      }
+
+      function load() {
+        if (!KEY) {
+          showState('鍵が渡っていません',
+            'ウィジェットの未返信をタップして開き直してください。', false);
+          return;
+        }
+        contentEl.innerHTML = '<div class="state"><div class="msg">読み込み中…</div></div>';
+        countEl.textContent = '…';
+        countEl.className = 'pill loading';
+        fetch(EXEC + '?file=actiondata&key=' + encodeURIComponent(KEY))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data || data.ok === false) {
+              throw new Error((data && data.error) || '取得できませんでした');
+            }
+            render(data);
+          })
+          .catch(function (e) {
+            showState('読み込めませんでした', e.message || String(e), true);
+          });
+      }
+
+      load();
+    </script>
+  </body>
+</html>
