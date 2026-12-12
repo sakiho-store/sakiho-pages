@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Today</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #F2F7FF; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+        color: #262A34;
+        padding: 24px 20px calc(96px + max(env(safe-area-inset-bottom, 0px), 0px));
+        box-sizing: border-box;
+      }
+      .head { display: flex; align-items: center; gap: 12px; }
+      .icon {
+        width: 44px; height: 44px; border-radius: 12px; background: #E2EEFF;
+        text-align: center; line-height: 44px; font-size: 22px; flex: none;
+      }
+      h1 { font-size: 26px; margin: 0; color: #3468BE; }
+      .pill {
+        margin-left: auto; background: #3468BE; color: #fff; font-weight: 700;
+        font-size: 17px; border-radius: 18px; padding: 6px 18px; flex: none;
+      }
+      .pill.minus { background: #DA303E; }
+      .pill.loading { background: #A7AFBC; }
+      .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
+      .card {
+        background: #fff; border: 1px solid #DCE8F7; border-radius: 16px;
+        padding: 14px 16px; margin-bottom: 12px;
+      }
+      .row { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+      .col { flex: 1; min-width: 0; }
+      .chev { color: #A7AFBC; font-size: 24px; flex: none; }
+      .row img, .noimg {
+        width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+        background: #E2EEFF; text-align: center; line-height: 64px;
+        font-size: 28px; flex: none;
+      }
+      .title { font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+      .meta { color: #767E8C; font-size: 13px; margin-top: 6px; }
+      .profit { font-size: 16px; font-weight: 700; color: #3468BE; flex: none; text-align: right; }
+      .profit.minus { color: #DA303E; }
+      .profit.unknown { color: #DA303E; font-weight: 400; font-size: 13px; }
+      .clear {
+        background: #E2EEFF; color: #3468BE; font-weight: 700; font-size: 18px;
+        text-align: center; border-radius: 16px; padding: 36px 16px;
+      }
+      .clear span { color: #767E8C; font-weight: 400; font-size: 13px; }
+      .state {
+        background: #fff; border: 1px solid #DCE8F7; border-radius: 16px;
+        padding: 36px 20px; text-align: center;
+      }
+      .state .msg { font-weight: 700; font-size: 16px; line-height: 1.5; }
+      .state button {
+        display: block; width: 100%; margin-top: 20px; box-sizing: border-box;
+        font-weight: 700; font-size: 14px; border-radius: 10px; padding: 12px 4px;
+        cursor: pointer; font-family: inherit;
+        background: #E2EEFF; border: 1px solid #3468BE; color: #3468BE;
+      }
+      .fade {
+        position: fixed; left: 0; right: 0; bottom: 0; height: 180px; z-index: 2;
+        pointer-events: none; opacity: 0; transition: opacity .25s;
+        background: linear-gradient(to bottom, rgba(242,247,255,0) 0%, rgba(242,247,255,.32) 45%, rgba(242,247,255,.82) 80%, #F2F7FF 100%);
+      }
+      .upd {
+        position: fixed; right: 20px; z-index: 3;
+        bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), 0px));
+        color: #767E8C; font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <div class="icon">🛍️</div>
+      <h1>Today</h1>
+      <span class="pill loading" id="total">…</span>
+    </div>
+    <p class="sub" id="sub">読み込み中…</p>
+    <div id="content">
+      <div class="state"><div class="msg">読み込み中…</div></div>
+    </div>
+    <div class="fade" id="fade"></div>
+    <div class="upd" id="upd"></div>
+
+    <script>
+      // 鍵はページ内に書かず、開くときの URL（?key=…）で受け取る。
+      var EXEC = 'https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
+      var KEY = new URLSearchParams(location.search).get('key') ||
+        new URLSearchParams(location.hash.replace(/^#/, '')).get('key') || '';
+
+      var contentEl = document.getElementById('content');
+      var totalEl = document.getElementById('total');
+      var subEl = document.getElementById('sub');
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function yen(n) { return '¥' + Math.abs(n).toLocaleString('ja-JP'); }
+      function agoLabel(ms) {
+        var min = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+        if (min < 60) return min + '分前';
+        return Math.floor(min / 60) + '時間前';
+      }
+      function timeLabel(ms) {
+        var d = new Date(ms);
+        return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      }
+      function updateFade() {
+        var el = document.getElementById('fade');
+        var rest = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+        el.style.opacity = rest > 8 ? Math.min(1, rest / 150) : 0;
+      }
+      window.addEventListener('scroll', updateFade, { passive: true });
+      window.addEventListener('resize', updateFade);
+
+      function showState(msg) {
+        totalEl.textContent = '…';
+        totalEl.className = 'pill loading';
+        contentEl.innerHTML = '<div class="state"><div class="msg">' + esc(msg) + '</div>' +
+          '<button type="button" id="retryBtn">もう一度読み込む</button></div>';
+        document.getElementById('retryBtn').addEventListener('click', load);
+        updateFade();
+      }
+
+      function render(data) {
+        var total = data.totalProfitYen || 0;
+        totalEl.textContent = (total < 0 ? '-' : '+') + yen(total);
+        totalEl.className = 'pill' + (total < 0 ? ' minus' : '');
+        subEl.textContent = (data.ptDate ? data.ptDate + ' PT・' : '') +
+          (data.count || 0) + '個売れました' +
+          (data.unknownCount ? '（原価未入力 ' + data.unknownCount + '件は粗利に含みません）' : '');
+        document.getElementById('upd').textContent = data.updated ? '↻ ' + data.updated : '';
+
+        var items = data.items || [];
+        if (!items.length) {
+          contentEl.innerHTML = '<div class="clear">No sales yet<br>' +
+            '<span>今日（eBay時間）の購入はまだありません</span></div>';
+          updateFade();
+          return;
+        }
+        contentEl.innerHTML = items.map(function (item) {
+          var img = item.imageUrl
+            ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
+            : '<div class="noimg">🛍️</div>';
+          var profit = item.profitYen === null || item.profitYen === undefined
+            ? '<div class="profit unknown">原価未入力</div>'
+            : '<div class="profit' + (item.profitYen < 0 ? ' minus' : '') + '">' +
+              (item.profitYen < 0 ? '-' : '+') + yen(item.profitYen) + '</div>';
+          var inner = img +
+            '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') +
+            (item.qty > 1 ? ' ×' + item.qty : '') + '</div>' +
+            '<div class="meta">' + timeLabel(item.createdAt) + '・' + agoLabel(item.createdAt) + '</div></div>' +
+            profit + (item.sheetUrl ? '<div class="chev">›</div>' : '');
+          return '<div class="card">' + (item.sheetUrl
+            ? '<a class="row" href="' + esc(item.sheetUrl) + '">' + inner + '</a>'
+            : '<div class="row">' + inner + '</div>') + '</div>';
+        }).join('');
+        updateFade();
+      }
+
+      function load() {
+        fetch(EXEC + '?file=last24hdata&key=' + encodeURIComponent(KEY))
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data || data.ok !== true) throw new Error('bad data');
+            render(data);
+          })
+          .catch(function () { showState('データを取得できませんでした'); });
+      }
+      load();
+    </script>
+  </body>
+</html>
