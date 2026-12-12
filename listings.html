@@ -16,6 +16,7 @@ img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:
 .name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
 .note{color:#B57F14;font-weight:700}.chev{margin-left:auto;color:#ccc;font-size:22px;flex:none}
 .empty{text-align:center;color:#9A6A10;padding:48px 0;font-weight:700}
+.sect{color:#999;font-size:13px;font-weight:700;margin:20px 2px 10px}
 footer{position:fixed;right:16px;bottom:14px;color:#999;font-size:13px}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,249,238,0) 0%,rgba(255,249,238,.32) 45%,rgba(255,249,238,.82) 80%,#FFF9EE 100%)}
 </style></head><body>
@@ -39,14 +40,22 @@ else fetch(API+'?file=todaylistings&key='+encodeURIComponent(key)).then(function
  document.getElementById('sub').textContent='eBay時間 '+(p.length===3?(+p[1])+'/'+(+p[2]):d.date)+' ・新しい順';
  var items=d.items||[];
  if(!items.length){document.getElementById('list').innerHTML='<div class="empty">今日の新規出品はまだありません</div>';}
- else document.getElementById('list').innerHTML=items.map(function(it){
+ else{
+  var counted=items.filter(function(it){return !it.relist&&!it.cancelled});
+  var excluded=items.filter(function(it){return it.relist||it.cancelled});
+  var card=function(it){
   var meta=[it.sku,it.price?'$'+it.price:'','日本時間 '+fmt(it.startTime,'Asia/Tokyo'),'eBay時間 '+fmt(it.startTime,'America/Los_Angeles')].filter(Boolean).join(' ・ ');
   if(it.relist)meta+=' ・ <span class="note">再出品のため件数に含めていません</span>';
   if(it.cancelled)meta+=' ・ <span class="note">出品取消のため件数に含めていません</span>';
   return '<div class="card'+((it.relist||it.cancelled)?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
    +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F7E3B8;flex:none"></div>')
    +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
- }).join('');
+  };
+  var html=counted.map(card).join('');
+  if(!counted.length)html='<div class="empty">今日の新規出品はまだありません</div>';
+  if(excluded.length)html+='<div class="sect">件数に含めていない分（'+excluded.length+'件）</div>'+excluded.map(card).join('');
+  document.getElementById('list').innerHTML=html;
+ }
  var now=new Date();
  document.getElementById('updated').textContent='↻ '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  updateFade();
