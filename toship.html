@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>発送待ち</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#F5F0FF;color:#222}
-header{display:flex;align-items:center;gap:12px;padding:24px 20px 0}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;position:sticky;top:0;background:#F5F0FF;z-index:5}
 .icon{width:44px;height:44px;border-radius:12px;background:#EDE9FE;text-align:center;line-height:44px;font-size:22px;flex:none}
 h1{font-size:26px;margin:0;color:#6D28D9}.badge{margin-left:auto;background:#DA303E;color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;flex:none}
 .badge.zero{background:#F08C00}
@@ -29,7 +29,7 @@ function daysLabel(d){return d<0?'期限切れ':d===0?'今日まで':'あと'+d+
 function updateFade(){var f=document.getElementById('fade');var max=document.documentElement.scrollHeight-innerHeight;
  if(max<=10){f.style.display='none';return}var remain=max-scrollY;f.style.display='block';f.style.opacity=Math.min(1,remain/160)}
 addEventListener('scroll',updateFade);
-if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットのTo Shipをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットの発送待ちをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
 else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
  var p=d.ship||{count:0,items:[]};
  var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='badge zero';
