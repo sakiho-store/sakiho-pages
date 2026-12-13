@@ -63,7 +63,7 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
   }).catch(function(e){btn.disabled=false;btn.textContent='仕入れ完了にする';alert('記録できませんでした（'+e.message+'）。再読み込みしてください。')});
  };
  document.getElementById('list').innerHTML=p.items.map(function(it){
-  var href=it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#');
+  var href=it.orderId?('https://www.ebay.com/sh/ord/details?orderid='+encodeURIComponent(it.orderId)):(it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#'));
   return '<div class="card"><a class="row" href="'+esc(href)+'">'+
    (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
    '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
