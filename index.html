@@ -92,7 +92,7 @@
         background: none; border: none; color: #8FC1FF; font-weight: 700;
         font-size: 14px; cursor: pointer; font-family: inherit;
       }
-    </style>
+    html,body{overscroll-behavior-y:none}</style>
   </head>
   <body>
     <div class="head">
@@ -292,7 +292,7 @@
       load();
     </script>
   <script>
-(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<90)scrollTo({top:0,behavior:'smooth'})},120)}
+(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<170)scrollTo(0,0)},120)}
 addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
 </script></body>
 </html>

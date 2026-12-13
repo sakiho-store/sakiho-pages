@@ -16,7 +16,7 @@ img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:
 .empty{text-align:center;color:#6D28D9;padding:48px 0;font-weight:700}
 footer{position:fixed;right:16px;bottom:14px;color:#999;font-size:13px}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,247,240,0) 0%,rgba(255,247,240,.32) 45%,rgba(255,247,240,.82) 80%,#F5F0FF 100%)}
-</style></head><body>
+html,body{overscroll-behavior-y:none}</style></head><body>
 <header><div class="icon">📦</div><h1>発送待ち</h1><div class="badge" id="badge">…</div></header>
 <main id="list"><div class="empty">読み込み中…</div></main>
 <div class="fade" id="fade" style="display:none"></div>
@@ -44,6 +44,6 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
 </script><script>
-(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<90)scrollTo({top:0,behavior:'smooth'})},120)}
+(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<170)scrollTo(0,0)},120)}
 addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
 </script></body></html>
