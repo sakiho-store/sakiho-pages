@@ -15,11 +15,16 @@ img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:
 .due{font-weight:700}.due.urgent{color:#E53935}.chev{margin-left:auto;color:#ccc;font-size:22px}
 .empty{text-align:center;color:#B25B00;padding:48px 0;font-weight:700}
 footer{position:fixed;right:16px;bottom:14px;color:#999;font-size:13px}
+.donebtn{display:block;width:100%;margin-top:10px;padding:10px;border:1.5px solid #F08C00;border-radius:12px;background:#FFF3E2;color:#B25B00;font-weight:700;font-size:15px}
+.donebtn:active{background:#FFE3C2}.donebtn:disabled{opacity:.5}
+#undo{position:fixed;left:16px;right:16px;bottom:18px;background:#333;color:#fff;border-radius:14px;padding:14px 16px;display:none;align-items:center;gap:12px;z-index:10;font-size:14px}
+#undo button{margin-left:auto;background:none;border:none;color:#FFB74D;font-weight:700;font-size:15px;flex:none}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,247,240,0) 0%,rgba(255,247,240,.32) 45%,rgba(255,247,240,.82) 80%,#FFF7F0 100%)}
 </style></head><body>
 <header><div class="icon">🛒</div><h1>要仕入れ</h1><div class="badge" id="badge">…</div></header>
 <main id="list"><div class="empty">読み込み中…</div></main>
 <div class="fade" id="fade" style="display:none"></div>
+<div id="undo"><span id="undoText"></span><button id="undoBtn">元に戻す</button></div>
 <footer id="updated"></footer>
 <script>
 var key=new URLSearchParams(location.search).get('key')||'';
@@ -35,12 +40,36 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
  var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='badge zero';
  document.getElementById('updated').textContent='↻ '+String(d.updated||'').split(' ')[1];
  if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 要仕入れなし</div>';return}
+ var count=p.count;
+ window.markDone=function(btn,sheet,row,order){
+  btn.disabled=true;btn.textContent='記録中…';
+  fetch(API+'?file=purchasedone&key='+encodeURIComponent(key)+'&sheet='+encodeURIComponent(sheet)+'&row='+row+'&order='+encodeURIComponent(order))
+  .then(function(r){return r.json()}).then(function(res){
+   if(!res.ok)throw new Error(res.error||'失敗');
+   var card=btn.closest('.card');card.style.display='none';
+   count--;var b=document.getElementById('badge');b.textContent=count+'件';if(!count)b.className='badge zero';
+   var u=document.getElementById('undo');document.getElementById('undoText').textContent='仕入れ完了にしました';
+   u.style.display='flex';
+   document.getElementById('undoBtn').onclick=function(){
+    fetch(API+'?file=purchasedone&undo=1&key='+encodeURIComponent(key)+'&sheet='+encodeURIComponent(sheet)+'&row='+row+'&order='+encodeURIComponent(order))
+    .then(function(r){return r.json()}).then(function(res2){
+     if(!res2.ok)throw new Error(res2.error||'失敗');
+     card.style.display='';btn.disabled=false;btn.textContent='仕入れ完了にする';
+     count++;b.textContent=count+'件';b.className='badge';
+     u.style.display='none';updateFade();
+    }).catch(function(){alert('元に戻せませんでした。再読み込みしてください。')});
+   };
+   updateFade();
+  }).catch(function(e){btn.disabled=false;btn.textContent='仕入れ完了にする';alert('記録できませんでした（'+e.message+'）。再読み込みしてください。')});
+ };
  document.getElementById('list').innerHTML=p.items.map(function(it){
   var href=it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#');
   return '<div class="card"><a class="row" href="'+esc(href)+'">'+
    (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
    '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
-   '<div class="chev">›</div></a></div>'}).join('');
+   '<div class="chev">›</div></a>'+
+   (it.sheetName&&it.row?'<button class="donebtn" onclick="markDone(this,\''+esc(it.sheetName)+'\','+it.row+',\''+esc(it.orderId||'')+'\')">仕入れ完了にする</button>':'')+
+   '</div>'}).join('');
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
 </script></body></html>
