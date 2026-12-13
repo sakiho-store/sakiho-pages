@@ -10,10 +10,10 @@
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
         color: #262A34;
-        padding: 24px 20px calc(96px + max(env(safe-area-inset-bottom, 0px), 0px));
+        padding: calc(18px + env(safe-area-inset-top)) 20px calc(96px + max(env(safe-area-inset-bottom, 0px), 0px));
         box-sizing: border-box;
       }
-      .head { display: flex; align-items: center; gap: 12px; }
+      .head { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; background: #F0FAF4; margin: calc(-18px - env(safe-area-inset-top)) -20px 0; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
       .icon {
         width: 44px; height: 44px; border-radius: 12px; background: #E0F6E9;
         text-align: center; line-height: 44px; font-size: 22px; flex: none;
@@ -74,7 +74,7 @@
   <body>
     <div class="head">
       <div class="icon">🛍️</div>
-      <h1>Today</h1>
+      <h1>💰 Today</h1>
       <span class="pill loading" id="total">…</span>
     </div>
     <p class="sub" id="sub">読み込み中…</p>

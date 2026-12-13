@@ -14,10 +14,10 @@
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
         color: #262A34;
-        padding: 24px 20px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: calc(18px + env(safe-area-inset-top)) 20px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         box-sizing: border-box;
       }
-      .head { display: flex; align-items: center; gap: 12px; }
+      .head { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; background: #F7F8FA; margin: calc(-18px - env(safe-area-inset-top)) -20px 0; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
       .icon {
         width: 44px; height: 44px; border-radius: 12px; background: #E2EEFF;
         text-align: center; line-height: 44px; font-size: 22px; flex: none;
