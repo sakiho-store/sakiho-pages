@@ -4,7 +4,7 @@
 <title>要仕入れ</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#FFF7F0;color:#222}
-header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;position:sticky;top:0;background:#FFF7F0;z-index:5}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px}
 .icon{width:44px;height:44px;border-radius:12px;background:#FFE3C2;text-align:center;line-height:44px;font-size:22px;flex:none}
 h1{font-size:26px;margin:0;color:#B25B00}.badge{margin-left:auto;background:#DA303E;color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;flex:none}
 .badge.zero{background:#F08C00}
@@ -72,4 +72,7 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
    '</div>'}).join('');
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+</script><script>
+(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<90)scrollTo({top:0,behavior:'smooth'})},120)}
+addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
 </script></body></html>

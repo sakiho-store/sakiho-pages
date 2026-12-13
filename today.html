@@ -13,7 +13,7 @@
         padding: calc(18px + env(safe-area-inset-top)) 20px calc(96px + max(env(safe-area-inset-bottom, 0px), 0px));
         box-sizing: border-box;
       }
-      .head { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; background: #F0FAF4; margin: calc(-18px - env(safe-area-inset-top)) -20px 0; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
+      .head { display: flex; align-items: center; gap: 12px; }
       .icon {
         width: 44px; height: 44px; border-radius: 12px; background: #E0F6E9;
         text-align: center; line-height: 44px; font-size: 22px; flex: none;
@@ -172,5 +172,8 @@
       }
       load();
     </script>
-  </body>
+  <script>
+(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<90)scrollTo({top:0,behavior:'smooth'})},120)}
+addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
+</script></body>
 </html>

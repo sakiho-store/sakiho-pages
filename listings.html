@@ -4,7 +4,7 @@
 <title>今日の新規出品</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#FFF9EE;color:#222}
-header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;position:sticky;top:0;background:#FFF9EE;z-index:5}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px}
 .icon{width:44px;height:44px;border-radius:12px;background:#F7E3B8;text-align:center;line-height:44px;font-size:22px;flex:none}
 h1{font-size:26px;margin:0;color:#9A6A10}.badge{margin-left:auto;background:#DFA33C;color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;flex:none}
 .badge.zero{background:#C9C9CE}
@@ -60,4 +60,7 @@ else fetch(API+'?file=todaylistings&key='+encodeURIComponent(key)).then(function
  document.getElementById('updated').textContent='↻ '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>少し待って再読み込みしてください。</div>';document.getElementById('badge').textContent='-';});
+</script><script>
+(function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<90)scrollTo({top:0,behavior:'smooth'})},120)}
+addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
 </script></body></html>
