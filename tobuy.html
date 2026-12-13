@@ -64,9 +64,9 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
  };
  document.getElementById('list').innerHTML=p.items.map(function(it){
   var href=it.orderId?('https://www.ebay.com/sh/ord/details?orderid='+encodeURIComponent(it.orderId)):(it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#'));
-  return '<div class="card'+(it.days<=2?' urgent':'')+'"><a class="row" href="'+esc(href)+'">'+
+  return '<div class="card'+(it.days<=4?' urgent':'')+'"><a class="row" href="'+esc(href)+'">'+
    (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
-   '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=2?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
+   '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=4?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
    '<div class="chev">›</div></a>'+
    (it.sheetName&&it.row?'<button class="donebtn" onclick="markDone(this,\''+esc(it.sheetName)+'\','+it.row+',\''+esc(it.orderId||'')+'\')">仕入れ完了にする</button>':'')+
    '</div>'}).join('');
