@@ -60,6 +60,12 @@
     border: none; border-radius: 12px; background: #06C755; color: #fff;
     font-size: 15.5px; font-weight: 700; cursor: pointer;
   }
+  .train-top { position: relative; }
+  .transfer-summary {
+    position: absolute; right: 0; top: 34px;
+    font-size: 12px; line-height: 1.65; text-align: left;
+  }
+  .transfer-summary .leg-info { color: #666; }
   .legs { margin-top: 10px; font-size: 15px; line-height: 1.9; }
   .legs .pf { color: #777; font-size: 12.5px; }
   .legs .leg-info { color: #666; font-size: 13.5px; }
@@ -151,8 +157,28 @@ function lineButtonHtml(train) {
     + '💬 この電車で万里子に帰宅連絡（' + esc(text) + '）</button>';
 }
 
+function transferSummaryHtml(train) {
+  if (!train.legs || !train.legs.length) return '';
+  var lines = [];
+  if (train.legs.length === 1) {
+    var only = train.legs[0];
+    lines.push('<div><b>直通</b></div>');
+    lines.push('<div class="leg-info">' + esc(only.type) + ' ' + esc(only.dest) + '行</div>');
+  } else {
+    for (var i = 1; i < train.legs.length; i++) {
+      var prev = train.legs[i - 1];
+      var leg = train.legs[i];
+      lines.push('<div><b>' + esc(prev.to) + '</b> ' + esc(prev.arr) + '→' + esc(leg.dep) + '</div>');
+      lines.push('<div class="leg-info">' + esc(leg.type) + ' ' + esc(leg.dest) + '行 '
+        + '<span class="' + waitClass(leg.line) + '">待ち' + diffMin(prev.arr, leg.dep) + '分</span></div>');
+    }
+  }
+  var top = train.legs.length >= 4 ? ' style="top:2px"' : '';
+  return '<div class="transfer-summary"' + top + '>' + lines.join('') + '</div>';
+}
+
 function trainHtml(train, isNext) {
-  var h = '';
+  var h = '<div class="train-top">';
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
@@ -165,28 +191,10 @@ function trainHtml(train, isNext) {
   if (train.fare) meta.push(train.fare + '円');
   if (train.estimate) meta.push('到着は目安');
   h += '<div class="meta">' + esc(meta.join('・')) + '</div>';
+  h += transferSummaryHtml(train);
+  h += '</div>';
   h += lineButtonHtml(train);
-
-  if (train.legs && train.legs.length) {
-    h += '<div class="legs">';
-    train.legs.forEach(function (leg, i) {
-      if (i === 0) {
-        h += '<div><b>' + esc(leg.dep) + '</b> ' + esc(leg.from)
-           + (leg.pf ? ' <span class="pf">' + esc(leg.pf) + '番ホーム</span>' : '')
-           + '　' + esc(leg.line) + ' ' + esc(leg.type) + ' ' + esc(leg.dest) + '行</div>';
-      } else {
-        var prev = train.legs[i - 1];
-        h += '<div><b>' + esc(prev.arr) + '</b> ' + esc(prev.to) + ' 着 → <b>' + esc(leg.dep) + '</b> 発 '
-           + '<span class="' + waitClass(leg.line) + '">乗換 待ち' + diffMin(prev.arr, leg.dep) + '分</span></div>';
-        h += '<div class="leg-info">　' + esc(leg.line) + ' ' + esc(leg.type) + ' ' + esc(leg.dest) + '行'
-           + (leg.through ? '（' + esc(leg.through) + '）' : '') + '</div>';
-      }
-      if (i === train.legs.length - 1) {
-        h += '<div><b>' + esc(leg.arr) + '</b> ' + esc(leg.to) + ' 着</div>';
-      }
-    });
-    h += '</div>';
-  } else {
+  if (!train.legs || !train.legs.length) {
     h += '<div class="no-detail">'
        + (train.fixedText ? esc(train.fixedText) + '<br>' : '')
        + '詳細を取得できませんでした</div>';
