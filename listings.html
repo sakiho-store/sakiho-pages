@@ -3,22 +3,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>今日の新規出品</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#FFF9EE;color:#222}
-header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;position:fixed;top:0;left:0;right:0;background:#FFF9EE;z-index:5}
-.icon{width:44px;height:44px;border-radius:12px;background:#F7E3B8;text-align:center;line-height:44px;font-size:22px;flex:none}
-h1{font-size:26px;margin:0;color:#9A6A10}.badge{margin-left:auto;background:#DFA33C;color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;flex:none}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#FDEEE6;color:#222}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;position:fixed;top:0;left:0;right:0;background:#FDEEE6;z-index:5}
+.icon{width:44px;height:44px;border-radius:12px;background:#F6D9C4;text-align:center;line-height:44px;font-size:22px;flex:none}
+h1{font-size:26px;margin:0;color:#B44A10}.badge{margin-left:auto;background:#E86A17;color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;flex:none}
 .badge.zero{background:#C9C9CE}
 .sub{padding:6px 20px 0;color:#999;font-size:13px}
 main{padding:calc(88px + env(safe-area-inset-top)) 20px 70px}.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .card.relist{opacity:.55}
 a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
-img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#F7E3B8;flex:none}
+img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#F6D9C4;flex:none}
 .name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
-.note{color:#B57F14;font-weight:700}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700;flex:none}
-.empty{text-align:center;color:#9A6A10;padding:48px 0;font-weight:700}
+.note{color:#D95D1E;font-weight:700}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700;flex:none}
+.empty{text-align:center;color:#B44A10;padding:48px 0;font-weight:700}
 .sect{color:#999;font-size:13px;font-weight:700;margin:20px 2px 10px}
 footer{position:fixed;right:16px;bottom:14px;color:#999;font-size:13px}
-.fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,249,238,0) 0%,rgba(255,249,238,.32) 45%,rgba(255,249,238,.82) 80%,#FFF9EE 100%)}
+.fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,249,238,0) 0%,rgba(255,249,238,.32) 45%,rgba(255,249,238,.82) 80%,#FDEEE6 100%)}
 html,body{overscroll-behavior-y:none}</style></head><body>
 <header><div class="icon">🛍️</div><h1>今日の新規出品</h1><div class="badge" id="badge">…</div></header>
 <div class="sub" id="sub"></div>
@@ -48,7 +48,7 @@ else fetch(API+'?file=todaylistings&key='+encodeURIComponent(key)).then(function
   if(it.relist)meta+=' ・ <span class="note">再出品のため件数に含めていません</span>';
   if(it.cancelled)meta+=' ・ <span class="note">出品取消のため件数に含めていません</span>';
   return '<div class="card'+((it.relist||it.cancelled)?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
-   +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F7E3B8;flex:none"></div>')
+   +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F6D9C4;flex:none"></div>')
    +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
   };
   var html=counted.map(card).join('');
