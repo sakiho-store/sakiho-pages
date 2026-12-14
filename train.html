@@ -23,9 +23,12 @@
   .head-right { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .title { font-size: 24px; font-weight: 700; color: #00418E; }
   .pin-badge {
-    font-size: 11px; font-weight: 700; color: #fff; background: #E6007E;
+    font-size: 11px; font-weight: 700; color: #fff; background: #4E8A1E;
     border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+    max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
   }
+  .pin-badge.delayed { background: #D32F2F; }
+  .pin-badge.unknown { background: #888; }
   .shown-at { font-size: 12px; color: #777; white-space: nowrap; }
   .delay-banner {
     background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
@@ -99,7 +102,7 @@
 <div class="head">
   <div class="title">🚃 乗り換え案内</div>
   <div class="head-right">
-    <div class="pin-badge">📌 固定中</div>
+    <div class="pin-badge" id="statusBadge">平常運転</div>
     <div class="shown-at" id="shownAt"></div>
   </div>
 </div>
@@ -213,6 +216,12 @@ function render(snap) {
   document.getElementById('content').innerHTML =
     '<div class="divider"></div>' + parts.join('<div class="divider"></div>');
   var st = document.getElementById('status');
+  var badge = document.getElementById('statusBadge');
+  if (snap.status && snap.status.text) {
+    badge.textContent = snap.status.text;
+    badge.className = 'pin-badge' + (snap.status.delayed ? ' delayed'
+      : snap.status.unknown ? ' unknown' : '');
+  }
   var banner = document.getElementById('delayBanner');
   if (snap.status && snap.status.text) {
     st.textContent = snap.status.text;
