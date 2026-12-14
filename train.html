@@ -184,7 +184,6 @@ function trainHtml(train, isNext) {
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
-     + (isNext ? '<span class="next-badge">次便</span>' : '')
      + '</div>';
   h += '<div class="time-line">' + esc(train.dep) + ' 発／' + esc(train.arr) + ' 着</div>';
   var meta = [];
