@@ -58,7 +58,7 @@
   .line-btn {
     display: block; width: 100%; margin-top: 12px; padding: 12px;
     border: none; border-radius: 12px; background: #06C755; color: #fff;
-    font-size: 15.5px; font-weight: 700; cursor: pointer;
+    font-size: 15.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .route-chain { font-size: 13px; color: #777; margin-top: 3px; }
   .time-sub { font-size: 14px; font-weight: 600; color: #777; }
@@ -150,7 +150,7 @@ function lineButtonHtml(train) {
   var url = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(text);
   return '<button class="line-btn" onclick="location.href=\'' + url + '\'">'
-    + '💬 この電車で万里子に帰宅連絡（' + esc(text) + '）</button>';
+    + '💬 万里子に帰宅連絡（' + esc(text) + '）</button>';
 }
 
 function routeChainHtml(train) {
