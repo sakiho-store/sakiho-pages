@@ -177,16 +177,25 @@ function isExpressLeg(leg) {
 
 function routeChainHtml(train) {
   if (!train.legs || !train.legs.length) return '';
-  var stations = ['中河原'];
-  train.legs.forEach(function(leg) { if (leg.to) stations.push(leg.to); });
+  var parts = train.legs.map(function(leg, i) {
+    var station = i === 0 ? '中河原' : train.legs[i - 1].to;
+    var label = station;
+    if (leg.type && leg.type !== '各駅停車') label += '（' + leg.type + '）';
+    return { label: label, express: isExpressLeg(leg) };
+  });
+  parts.push({ label: '本八幡', express: false });
+  var html = parts.map(function(p, i) {
+    var seg = esc(p.label);
+    if (p.express) {
+      seg = '<span class="express-seg">' + seg + '→本八幡</span>';
+      return seg;
+    }
+    return seg;
+  });
+  // 急行区間は「笹塚（急行）→本八幡」で1つにまとめるため、最後の本八幡は重複させない
   var lastLeg = train.legs[train.legs.length - 1];
-  if (isExpressLeg(lastLeg) && stations.length >= 2) {
-    var head = stations.slice(0, -2).join('→');
-    var seg = stations[stations.length - 2] + '→' + stations[stations.length - 1] + '（急行）';
-    return '<div class="route-chain">' + (head ? esc(head) + '→' : '')
-      + '<span class="express-seg">' + esc(seg) + '</span></div>';
-  }
-  return '<div class="route-chain">' + esc(stations.join('→')) + '</div>';
+  if (isExpressLeg(lastLeg)) html = html.slice(0, -1);
+  return '<div class="route-chain">' + html.join('→') + '</div>';
 }
 
 function trainHtml(train, isNext) {
