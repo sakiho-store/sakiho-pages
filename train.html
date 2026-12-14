@@ -60,12 +60,7 @@
     border: none; border-radius: 12px; background: #06C755; color: #fff;
     font-size: 15.5px; font-weight: 700; cursor: pointer;
   }
-  .train-top { position: relative; }
-  .transfer-summary {
-    position: absolute; right: 0; top: 34px;
-    font-size: 12px; line-height: 1.65; text-align: left;
-  }
-  .transfer-summary .leg-info { color: #666; }
+  .route-chain { font-size: 13px; color: #777; margin-top: 3px; }
   .legs { margin-top: 10px; font-size: 15px; line-height: 1.9; }
   .legs .pf { color: #777; font-size: 12.5px; }
   .legs .leg-info { color: #666; font-size: 13.5px; }
@@ -157,30 +152,15 @@ function lineButtonHtml(train) {
     + '💬 この電車で万里子に帰宅連絡（' + esc(text) + '）</button>';
 }
 
-function transferSummaryHtml(train) {
+function routeChainHtml(train) {
   if (!train.legs || !train.legs.length) return '';
-  var lines = [];
-  if (train.legs.length === 1) {
-    var only = train.legs[0];
-    lines.push('<div><b>直通</b></div>');
-    lines.push('<div class="leg-info">' + esc(only.type) + ' ' + esc(only.dest) + '行</div>');
-  } else {
-    for (var i = 1; i < train.legs.length; i++) {
-      var prev = train.legs[i - 1];
-      var leg = train.legs[i];
-      lines.push('<div><b>' + esc(prev.to) + '</b> ' + esc(prev.arr) + '→' + esc(leg.dep) + '</div>');
-      lines.push('<div class="leg-info">' + esc(leg.type) + ' ' + esc(leg.dest) + '行 '
-        + '<span class="' + waitClass(leg.line) + '">待ち' + diffMin(prev.arr, leg.dep) + '分</span></div>');
-    }
-  }
-  return '<div class="transfer-summary">' + lines.join('') + '</div>';
+  var stations = ['中河原'];
+  train.legs.forEach(function(leg) { if (leg.to) stations.push(leg.to); });
+  return '<div class="route-chain">' + esc(stations.join('→')) + '</div>';
 }
 
 function trainHtml(train, isNext) {
-  var summaryLines = !train.legs || !train.legs.length ? 0
-    : (train.legs.length === 1 ? 2 : (train.legs.length - 1) * 2);
-  var minH = summaryLines ? Math.ceil(34 + summaryLines * 19.8 + 4) : 0;
-  var h = '<div class="train-top"' + (minH ? ' style="min-height:' + minH + 'px"' : '') + '>';
+  var h = '<div>';
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
@@ -192,7 +172,7 @@ function trainHtml(train, isNext) {
   if (train.fare) meta.push(train.fare + '円');
   if (train.estimate) meta.push('到着は目安');
   h += '<div class="meta">' + esc(meta.join('・')) + '</div>';
-  h += transferSummaryHtml(train);
+  h += routeChainHtml(train);
   h += '</div>';
   h += lineButtonHtml(train);
   if (!train.legs || !train.legs.length) {
