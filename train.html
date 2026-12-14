@@ -173,12 +173,14 @@ function transferSummaryHtml(train) {
         + '<span class="' + waitClass(leg.line) + '">待ち' + diffMin(prev.arr, leg.dep) + '分</span></div>');
     }
   }
-  var top = train.legs.length >= 4 ? ' style="top:2px"' : '';
-  return '<div class="transfer-summary"' + top + '>' + lines.join('') + '</div>';
+  return '<div class="transfer-summary">' + lines.join('') + '</div>';
 }
 
 function trainHtml(train, isNext) {
-  var h = '<div class="train-top">';
+  var summaryLines = !train.legs || !train.legs.length ? 0
+    : (train.legs.length === 1 ? 2 : (train.legs.length - 1) * 2);
+  var minH = summaryLines ? Math.ceil(34 + summaryLines * 19.8 + 4) : 0;
+  var h = '<div class="train-top"' + (minH ? ' style="min-height:' + minH + 'px"' : '') + '>';
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
