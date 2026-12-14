@@ -9,7 +9,7 @@
       html, body {
         margin: 0;
         padding: 0;
-        background: #F7F8FA;
+        background: #F2F7FF;
       }
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
@@ -17,17 +17,17 @@
         padding: calc(88px + env(safe-area-inset-top)) 20px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         box-sizing: border-box;
       }
-      .head { display: flex; align-items: center; gap: 12px; position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: #F7F8FA; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
+      .head { display: flex; align-items: center; gap: 12px; position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: #F2F7FF; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
       .icon {
         width: 44px; height: 44px; border-radius: 12px; background: #E2EEFF;
         text-align: center; line-height: 44px; font-size: 22px; flex: none;
       }
-      h1 { font-size: 26px; margin: 0; }
+      h1 { font-size: 26px; margin: 0; color: #3468BE; }
       .pill {
         margin-left: auto; background: #DA303E; color: #fff; font-weight: 700;
         font-size: 17px; border-radius: 18px; padding: 6px 18px; flex: none;
       }
-      .pill.zero { background: #1E9E5A; }
+      .pill.zero { background: #3468BE; }
       .pill.loading { background: #A7AFBC; }
       .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
       .card {
@@ -48,14 +48,14 @@
       .summary { font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
       .age { font-size: 13px; font-weight: 700; margin-top: 8px; }
       .done {
-        width: 100%; margin-top: 14px; background: #E8F7EE;
-        border: 1px solid #1E9E5A; color: #1E9E5A; font-weight: 700;
+        width: 100%; margin-top: 14px; background: #E2EEFF;
+        border: 1px solid #3468BE; color: #3468BE; font-weight: 700;
         font-size: 14px; border-radius: 10px; padding: 11px 4px; cursor: pointer;
       }
       .done:disabled { opacity: .5; }
       .note { color: #767E8C; font-size: 13px; text-align: center; margin-top: 18px; }
       .clear {
-        background: #E7F6EE; color: #1E9E5A; font-weight: 700; font-size: 18px;
+        background: #E2EEFF; color: #3468BE; font-weight: 700; font-size: 18px;
         text-align: center; border-radius: 16px; padding: 36px 16px;
       }
       .clear span { color: #767E8C; font-weight: 400; font-size: 13px; }
@@ -71,12 +71,12 @@
         font-weight: 700; font-size: 14px; border-radius: 10px; padding: 12px 4px;
         cursor: pointer; text-decoration: none; font-family: inherit;
       }
-      .state .retry { background: #E2EEFF; border: 1px solid #2F6FDE; color: #2F6FDE; }
+      .state .retry { background: #E2EEFF; border: 1px solid #3468BE; color: #3468BE; }
       .state .direct { background: #fff; border: 1px solid #C9D2E0; color: #262A34; }
       .fade {
         position: fixed; left: 0; right: 0; bottom: 0; height: 180px; z-index: 2;
         pointer-events: none; opacity: 0; transition: opacity .25s;
-        background: linear-gradient(to bottom, rgba(247,248,250,0) 0%, rgba(247,248,250,.32) 45%, rgba(247,248,250,.82) 80%, #F7F8FA 100%);
+        background: linear-gradient(to bottom, rgba(242,247,255,0) 0%, rgba(242,247,255,.32) 45%, rgba(242,247,255,.82) 80%, #F2F7FF 100%);
       }
       .upd {
         position: fixed; right: 20px; z-index: 3; color: #767E8C; font-size: 13px;
