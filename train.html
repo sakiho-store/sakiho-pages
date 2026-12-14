@@ -60,7 +60,16 @@
     border: none; border-radius: 12px; background: #06C755; color: #fff;
     font-size: 15.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
-  .route-chain { font-size: 13px; color: #777; margin-top: 3px; }
+  .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
+  .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
+  .express-block {
+    background: #FDF0F5; border: 2px solid #D6336C; border-radius: 16px;
+    padding: 14px 16px; margin: 0 -16px;
+  }
+  .express-badge {
+    font-size: 13px; font-weight: 700; color: #fff; background: #D6336C;
+    border-radius: 999px; padding: 3px 12px; margin-left: 5px; white-space: nowrap;
+  }
   .time-sub { font-size: 14px; font-weight: 600; color: #777; }
   .legs { margin-top: 10px; font-size: 15px; line-height: 1.9; }
   .legs .pf { color: #777; font-size: 12.5px; }
@@ -153,18 +162,32 @@ function lineButtonHtml(train) {
     + '💬 万里子に帰宅連絡（' + esc(text) + '）</button>';
 }
 
+function isExpressLeg(leg) {
+  return leg && leg.type === '急行' && leg.dest === '本八幡';
+}
+
 function routeChainHtml(train) {
   if (!train.legs || !train.legs.length) return '';
   var stations = ['中河原'];
   train.legs.forEach(function(leg) { if (leg.to) stations.push(leg.to); });
+  var lastLeg = train.legs[train.legs.length - 1];
+  if (isExpressLeg(lastLeg) && stations.length >= 2) {
+    var head = stations.slice(0, -2).join('→');
+    var seg = stations[stations.length - 2] + '→' + stations[stations.length - 1] + '（急行）';
+    return '<div class="route-chain">' + (head ? esc(head) + '→' : '')
+      + '<span class="express-seg">' + esc(seg) + '</span></div>';
+  }
   return '<div class="route-chain">' + esc(stations.join('→')) + '</div>';
 }
 
 function trainHtml(train, isNext) {
-  var h = '<div>';
+  var express = train.legs && train.legs.length
+    && isExpressLeg(train.legs[train.legs.length - 1]);
+  var h = '<div' + (express ? ' class="express-block"' : '') + '>';
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
+     + (express ? '<span class="express-badge">急行に乗換可</span>' : '')
      + '</div>';
   var sub = durationText(train.dep, train.arr);
   if (train.transfers != null) sub += '　乗換' + train.transfers + '回';
@@ -172,13 +195,13 @@ function trainHtml(train, isNext) {
      + '<span class="time-sub">（' + esc(sub) + '）</span></div>';
   if (train.estimate) h += '<div class="meta">到着は目安</div>';
   h += routeChainHtml(train);
-  h += '</div>';
   h += lineButtonHtml(train);
   if (!train.legs || !train.legs.length) {
     h += '<div class="no-detail">'
        + (train.fixedText ? esc(train.fixedText) + '<br>' : '')
        + '詳細を取得できませんでした</div>';
   }
+  h += '</div>';
   return h;
 }
 
