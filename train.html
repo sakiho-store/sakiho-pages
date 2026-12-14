@@ -67,6 +67,7 @@
     border: none; border-radius: 12px; background: #06C755; color: #fff;
     font-size: 15.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
+  .line-btn.sent { background: #BDBDBD; }
   .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
   .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
   .express-block {
@@ -167,8 +168,15 @@ function lineButtonHtml(train) {
   var text = homeTimeText(train.arr);
   var url = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(text);
-  return '<button class="line-btn" onclick="location.href=\'' + url + '\'">'
+  return '<button class="line-btn" onclick="sendHomeContact(this, \'' + url + '\')">'
     + '💬 万里子に帰宅連絡（' + esc(text) + '）</button>';
+}
+
+function sendHomeContact(btn, url) {
+  if (btn.classList.contains('sent')) return;
+  btn.classList.add('sent');
+  btn.textContent = '✓ 送信済み';
+  location.href = url;
 }
 
 function isExpressLeg(leg) {
