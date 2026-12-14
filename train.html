@@ -7,21 +7,25 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: calc(90px + env(safe-area-inset-top)) 18px 28px;
+    margin: 0; padding: calc(100px + env(safe-area-inset-top)) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     color: #222; --page-bg: #fff; background: var(--page-bg);
     max-width: 520px; margin-left: auto; margin-right: auto;
     -webkit-text-size-adjust: 100%;
   }
   .head {
-    display: flex; justify-content: space-between; align-items: flex-start;
+    display: flex; align-items: flex-start; gap: 12px;
     position: fixed; top: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 520px; z-index: 5;
     background: var(--page-bg);
     padding: calc(18px + env(safe-area-inset-top)) 20px 10px;
   }
-  .head-right { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .title { font-size: 24px; font-weight: 700; color: #00418E; }
+  .head-right { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
+  .head-icon {
+    width: 44px; height: 44px; border-radius: 12px; background: #FCE4F1;
+    text-align: center; line-height: 44px; font-size: 22px; flex: none;
+  }
+  .title { font-size: 26px; font-weight: 700; color: #00418E; margin-top: 6px; }
   .pin-badge {
     font-size: 17px; font-weight: 700; color: #fff; background: #4E8A1E;
     border-radius: 18px; padding: 6px 18px; white-space: nowrap; flex: none;
@@ -100,7 +104,8 @@
 </head>
 <body>
 <div class="head">
-  <div class="title">🚃 乗り換え案内</div>
+  <div class="head-icon">🚃</div>
+  <div class="title">乗り換え案内</div>
   <div class="head-right">
     <div class="pin-badge" id="statusBadge">平常運転</div>
     <div class="shown-at" id="shownAt"></div>
