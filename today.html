@@ -150,9 +150,12 @@
             '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') +
             (item.qty > 1 ? ' ×' + item.qty : '') + '</div>' +
             '<div class="meta">' + timeLabel(item.createdAt) + '・' + agoLabel(item.createdAt) + '</div>' +
-            profit + '</div>' + (item.sheetUrl ? '<div class="chev">›</div>' : '');
-          return '<div class="card">' + (item.sheetUrl
-            ? '<a class="row" href="' + esc(item.sheetUrl) + '">' + inner + '</a>'
+            profit + '</div>' + (item.orderId || item.sheetUrl ? '<div class="chev">›</div>' : '');
+          var href = item.orderId
+            ? 'https://www.ebay.com/sh/ord/details?orderid=' + encodeURIComponent(item.orderId)
+            : item.sheetUrl;
+          return '<div class="card">' + (href
+            ? '<a class="row" href="' + esc(href) + '">' + inner + '</a>'
             : '<div class="row">' + inner + '</div>') + '</div>';
         }).join('');
         updateFade();
