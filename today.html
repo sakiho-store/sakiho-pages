@@ -129,7 +129,7 @@
         subEl.textContent = (data.ptDate ? data.ptDate + ' PT・' : '') +
           (data.count || 0) + '個売れました' +
           (data.unknownCount ? '（原価未入力 ' + data.unknownCount + '件は粗利に含みません）' : '');
-        document.getElementById('upd').textContent = data.updated ? '↻ ' + data.updated : '';
+        document.getElementById('upd').textContent = data.updated ? '↻ ' + String(data.updated).split(' ').pop() : '';
 
         var items = data.items || [];
         if (!items.length) {
