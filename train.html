@@ -61,6 +61,7 @@
     font-size: 15.5px; font-weight: 700; cursor: pointer;
   }
   .route-chain { font-size: 13px; color: #777; margin-top: 3px; }
+  .time-sub { font-size: 14px; font-weight: 600; color: #777; }
   .legs { margin-top: 10px; font-size: 15px; line-height: 1.9; }
   .legs .pf { color: #777; font-size: 12.5px; }
   .legs .leg-info { color: #666; font-size: 13.5px; }
@@ -165,13 +166,11 @@ function trainHtml(train, isNext) {
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
      + '</div>';
-  h += '<div class="time-line">' + esc(train.dep) + ' 発／' + esc(train.arr) + ' 着</div>';
-  var meta = [];
-  if (train.transfers != null) meta.push('乗換' + train.transfers + '回');
-  meta.push('所要' + durationText(train.dep, train.arr));
-  if (train.fare) meta.push(train.fare + '円');
-  if (train.estimate) meta.push('到着は目安');
-  h += '<div class="meta">' + esc(meta.join('・')) + '</div>';
+  var sub = durationText(train.dep, train.arr);
+  if (train.transfers != null) sub += '　乗換' + train.transfers + '回';
+  h += '<div class="time-line">' + esc(train.dep) + ' 発／' + esc(train.arr) + ' 着'
+     + '<span class="time-sub">（' + esc(sub) + '）</span></div>';
+  if (train.estimate) h += '<div class="meta">到着は目安</div>';
   h += routeChainHtml(train);
   h += '</div>';
   h += lineButtonHtml(train);
