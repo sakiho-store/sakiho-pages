@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="data:," />
-    <title>未返信</title>
+    <title>返信待ち</title>
     <style>
       html, body {
         margin: 0;
@@ -97,7 +97,7 @@
   <body>
     <div class="head">
       <div class="icon" aria-hidden="true">✉️</div>
-      <h1>未返信</h1>
+      <h1>返信待ち</h1>
       <span class="pill loading" id="count">…</span>
     </div>
     <p class="sub">対応が終わったものは「対応済みにする」で消せます</p>
@@ -150,7 +150,7 @@
             '<button type="button" class="retry" id="retryBtn">もう一度読み込む</button>' +
             '<a class="btn direct" target="_blank" rel="noopener" href="' +
               esc(EXEC + '?file=unreplied&key=' + encodeURIComponent(KEY)) +
-            '">未返信ページを直接開く</a></div>';
+            '">返信待ちページを直接開く</a></div>';
         }
         contentEl.innerHTML = '<div class="state"><div class="msg">' + esc(msg) + '</div>' +
           (detail ? '<div class="detail">' + esc(detail) + '</div>' : '') + actions + '</div>';
@@ -234,7 +234,7 @@
           return;
         }
         if (count === 0) {
-          contentEl.innerHTML = '<div class="clear">✓ 未返信なし<br>' +
+          contentEl.innerHTML = '<div class="clear">✓ 返信待ちなし<br>' +
             '<span>返信待ちはありません</span></div>';
           updateFade();
           return;
@@ -270,7 +270,7 @@
       function load() {
         if (!KEY) {
           showState('鍵が渡っていません',
-            'ウィジェットの未返信をタップして開き直してください。', false);
+            'ウィジェットの返信待ちをタップして開き直してください。', false);
           return;
         }
         contentEl.innerHTML = '<div class="state"><div class="msg">読み込み中…</div></div>';
