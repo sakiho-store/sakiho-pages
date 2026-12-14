@@ -31,21 +31,21 @@
       .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
       .card {
         background: #fff; border: 1px solid #D3EDDD; border-radius: 16px;
-        padding: 14px 16px; margin-bottom: 12px;
+        padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06);
       }
-      .row { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+      .row { display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit; }
       .col { flex: 1; min-width: 0; }
       .chev { color:#5A6472; font-size:26px;font-weight:700; flex: none; }
       .row img, .noimg {
-        width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+        width: 64px; height: 64px; border-radius: 12px; object-fit: cover;
         background: #E0F6E9; text-align: center; line-height: 64px;
         font-size: 28px; flex: none;
       }
       .title { font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
       .meta { color: #767E8C; font-size: 13px; margin-top: 6px; }
-      .profit { font-size: 16px; font-weight: 700; color: #1E9E5A; flex: none; text-align: right; }
+      .profit { font-size: 16px; font-weight: 700; color: #1E9E5A; margin-top: 4px; }
       .profit.minus { color: #DA303E; }
-      .profit.unknown { color: #DA303E; font-weight: 400; font-size: 13px; }
+      .profit.unknown { color: #DA303E; font-size: 15px; }
       .clear {
         background: #E0F6E9; color: #1E9E5A; font-weight: 700; font-size: 18px;
         text-align: center; border-radius: 16px; padding: 36px 16px;
@@ -149,8 +149,8 @@
           var inner = img +
             '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') +
             (item.qty > 1 ? ' ×' + item.qty : '') + '</div>' +
-            '<div class="meta">' + timeLabel(item.createdAt) + '・' + agoLabel(item.createdAt) + '</div></div>' +
-            profit + (item.sheetUrl ? '<div class="chev">›</div>' : '');
+            '<div class="meta">' + timeLabel(item.createdAt) + '・' + agoLabel(item.createdAt) + '</div>' +
+            profit + '</div>' + (item.sheetUrl ? '<div class="chev">›</div>' : '');
           return '<div class="card">' + (item.sheetUrl
             ? '<a class="row" href="' + esc(item.sheetUrl) + '">' + inner + '</a>'
             : '<div class="row">' + inner + '</div>') + '</div>';
