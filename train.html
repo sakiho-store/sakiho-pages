@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: calc(72px + env(safe-area-inset-top)) 18px 28px;
+    margin: 0; padding: calc(90px + env(safe-area-inset-top)) 18px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     color: #222; --page-bg: #fff; background: var(--page-bg);
     max-width: 520px; margin-left: auto; margin-right: auto;
@@ -18,18 +18,18 @@
     position: fixed; top: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 520px; z-index: 5;
     background: var(--page-bg);
-    padding: calc(14px + env(safe-area-inset-top)) 18px 8px;
+    padding: calc(18px + env(safe-area-inset-top)) 20px 10px;
   }
   .head-right { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .title { font-size: 24px; font-weight: 700; color: #00418E; }
   .pin-badge {
-    font-size: 11px; font-weight: 700; color: #fff; background: #4E8A1E;
-    border-radius: 999px; padding: 3px 10px; white-space: nowrap;
-    max-width: 46vw; overflow: hidden; text-overflow: ellipsis;
+    font-size: 17px; font-weight: 700; color: #fff; background: #4E8A1E;
+    border-radius: 18px; padding: 6px 18px; white-space: nowrap; flex: none;
+    max-width: 52vw; overflow: hidden; text-overflow: ellipsis;
   }
   .pin-badge.delayed { background: #D32F2F; }
   .pin-badge.unknown { background: #888; }
-  .shown-at { font-size: 12px; color: #777; white-space: nowrap; }
+  .shown-at { font-size: 12px; color: #999; white-space: nowrap; }
   .delay-banner {
     background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
     text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
