@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: calc(100px + env(safe-area-inset-top)) 20px 28px;
+    margin: 0; padding: calc(112px + env(safe-area-inset-top)) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     color: #222; --page-bg: #fff; background: var(--page-bg);
     max-width: 520px; margin-left: auto; margin-right: auto;
@@ -180,7 +180,11 @@ function routeChainHtml(train) {
   var parts = train.legs.map(function(leg, i) {
     var station = i === 0 ? '中河原' : train.legs[i - 1].to;
     var label = station;
-    if (leg.type && leg.type !== '各駅停車') label += '（' + leg.type + '）';
+    if (leg.type && leg.type !== '各駅停車') {
+      var shortType = { '特急': '特', '急行': '急', '準特急': '準', '区間急行': '区',
+                        '快速': '快', '通勤快速': '通快', '通勤特急': '通特' }[leg.type] || leg.type;
+      label += '（' + shortType + '）';
+    }
     return { label: label, express: isExpressLeg(leg) };
   });
   parts.push({ label: '本八幡', express: false });
@@ -226,6 +230,8 @@ function trainHtml(train, isNext) {
 function render(snap) {
   current = snap;
   window.scrollTo(0, 0);
+  requestAnimationFrame(function() { window.scrollTo(0, 0); });
+  setTimeout(function() { window.scrollTo(0, 0); }, 300);
   document.getElementById('shownAt').textContent =
     snap.shownAt ? '↻ ' + snap.shownAt : '';
   var parts = (snap.trains || []).map(function (t, i) { return trainHtml(t, i > 0); });
