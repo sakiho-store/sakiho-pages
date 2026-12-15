@@ -103,7 +103,7 @@
 <div class="delay-banner" id="delayBanner" style="display:none"></div>
 <button class="timetable-banner" id="timetableBanner" style="display:none">ダイヤ改正あり → タップで更新</button>
 <div id="content" style="display:none"></div>
-<div class="divider"></div>
+<div id="pageFooter"><div class="divider"></div>
 <div class="status" id="status" style="display:none"></div>
 <div class="status-links">
   <a href="https://www.keio.co.jp/unkou/unkou_pc.html">京王線の運行情報</a>
@@ -113,7 +113,7 @@
 <div class="note" id="note">下にスワイプして更新でも最新になります</div>
 <div class="prev-link" id="prevLink" style="display:none">
   <a href="#" id="prevAnchor">前回の案内に戻る</a>
-</div>
+</div></div>
 
 <script>
 var EXEC = 'https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
@@ -415,6 +415,7 @@ checkTimetable();
     });
   });
   document.body.appendChild(wrap);
+  var footer=document.getElementById('pageFooter'); if(footer) document.body.appendChild(footer);
   if(target){setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},300);}
 })();
 </script>
