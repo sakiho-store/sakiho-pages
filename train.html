@@ -387,36 +387,60 @@ checkTimetable();
 })();
 
 // 16時台〜20時台の全便一覧（既存の形で30件）
+// 到着・乗換・経路はサーバー (file=trainall) が便ごとにYahoo乗換案内で取った実データを使う。
+// 取得できるまでは発車時刻だけ出し、概算の到着や経路は表示しない。
 (function(){
   var WEEKDAY={16:[1,11,21,32,41,51],17:[1,12,22,32,43,52],18:[2,12,23,33,43,53],19:[3,13,23,33,43,53],20:[2,13,23,32,43,53]};
   var HOLIDAY={16:[0,10,20,30,42,50],17:[0,9,19,30,40,50],18:[0,10,21,30,40,50],19:[0,10,20,29,40,50],20:[0,10,20,30,41,53]};
   var now=new Date(), day=now.getDay();
   var table=(day===0||day===6)?HOLIDAY:WEEKDAY;
   var wrap=document.createElement('div');
-  var target=null;
-  function fmt(d){return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
-  [16,17,18,19,20].forEach(function(h){
-    var head=document.createElement('div');
-    head.style.cssText='position:sticky;top:calc(80px + env(safe-area-inset-top));z-index:4;display:inline-block;background:#E6007E;color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px;margin:36px 0 6px';
-    head.textContent=h+'時台';
-    wrap.appendChild(head);
-    table[h].forEach(function(m){
-      var dep=new Date(now); dep.setHours(h,m,0,0);
-      var arr=new Date(dep.getTime()+81*60000);
-      var home=new Date(arr.getTime()+25*60000);
-      var block=document.createElement('div');
-      block.innerHTML='<div class="divider"></div>'
-        +'<div class="route-head"><span class="line-badge badge-ko">KO</span>中河原→<span class="line-badge badge-s">S</span>本八幡</div>'
-        +'<div class="time-line">'+fmt(dep)+' 発／'+fmt(arr)+' 着 <span class="time-sub">(1時間21分　乗換2回)</span></div>'
-        +'<div class="route-chain">中河原→府中→笹塚→本八幡</div>'
-        +'<button class="line-btn">💬 万里子に帰宅連絡（'+home.getHours()+'時'+String(home.getMinutes()).padStart(2,'0')+'分ごろ帰ります）</button>';
-      if(!target && dep>=now) target=block;
-      wrap.appendChild(block);
-    });
-  });
+  wrap.id='allTrains';
   document.body.appendChild(wrap);
   var footer=document.getElementById('pageFooter'); if(footer) document.body.appendChild(footer);
-  if(target){setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},300);}
+
+  function renderAll(trainsByDep){
+    var target=null;
+    wrap.innerHTML='';
+    [16,17,18,19,20].forEach(function(h){
+      var head=document.createElement('div');
+      head.style.cssText='position:sticky;top:calc(80px + env(safe-area-inset-top));z-index:4;display:inline-block;background:#E6007E;color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px;margin:36px 0 6px';
+      head.textContent=h+'時台';
+      wrap.appendChild(head);
+      table[h].forEach(function(m){
+        var dep=new Date(now); dep.setHours(h,m,0,0);
+        var depText=h+':'+String(m).padStart(2,'0');
+        var train=trainsByDep ? trainsByDep[depText] : null;
+        var block=document.createElement('div');
+        if(train){
+          // 実データ: 既存の枠 (到着・所要・乗換・経路チェーン・帰宅連絡ボタン) をそのまま使う
+          block.innerHTML='<div class="divider"></div>'+trainHtml(train,false);
+        }else{
+          block.innerHTML='<div class="divider"></div>'
+            +'<div class="route-head"><span class="line-badge badge-ko">KO</span>中河原→<span class="line-badge badge-s">S</span>本八幡</div>'
+            +'<div class="time-line">'+depText+' 発</div>'
+            +'<div class="meta">到着・経路を取得中…</div>';
+        }
+        if(!target && dep>=now) target=block;
+        wrap.appendChild(block);
+      });
+    });
+    if(target){setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},300);}
+  }
+  renderAll(null);
+  fetch(EXEC+'?file=trainall')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      if(!data||!data.trains) throw new Error('bad data');
+      var byDep={};
+      data.trains.forEach(function(t){byDep[t.dep]=t;});
+      renderAll(byDep);
+    })
+    .catch(function(){
+      // 取得失敗時は発車時刻だけの表示のままにする (概算を実測のように出さない)
+      var metas=wrap.querySelectorAll('.meta');
+      for(var i=0;i<metas.length;i++) metas[i].textContent='到着・経路を取得できませんでした';
+    });
 })();
 </script>
 </body>
