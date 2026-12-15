@@ -64,6 +64,20 @@
         pointer-events: none; opacity: 0; transition: opacity .25s;
         background: linear-gradient(to bottom, rgba(240,250,244,0) 0%, rgba(240,250,244,.32) 45%, rgba(240,250,244,.82) 80%, #F0FAF4 100%);
       }
+      .dayhead {
+        position: sticky; top: calc(100px + env(safe-area-inset-top)); z-index: 3;
+        display: flex; align-items: center; gap: 10px;
+        margin: 26px 0 10px; padding: 4px 0;
+        background: var(--bg);
+      }
+      .dayhead:first-child { margin-top: 0; }
+      .daybadge {
+        background: #1E9E5A; color: #fff; font-weight: 800; font-size: 20px;
+        border-radius: 999px; padding: 8px 22px; white-space: nowrap;
+      }
+      .daytotal { font-weight: 800; color: #1E9E5A; font-size: 18px; white-space: nowrap; }
+      .daytotal.minus { color: #DA303E; }
+      .daycount { color: #767E8C; font-size: 13px; white-space: nowrap; }
     html,body{overscroll-behavior-y:none}</style>
   </head>
   <body>
@@ -121,45 +135,60 @@
 
       function render(data) {
         var total = data.totalProfitYen || 0;
-        totalEl.textContent = (total < 0 ? '-' : '+') + yen(total);
+        totalEl.textContent = data.month + '月 ' + (total < 0 ? '-' : '+') + yen(total);
         totalEl.className = 'pill' + (total < 0 ? ' minus' : '');
-        subEl.textContent = (data.ptDate ? data.ptDate + ' PT・' : '') +
-          (data.count || 0) + '個売れました' +
+        subEl.textContent = data.month + '月の売上 ' + (data.count || 0) + '個' +
           (data.unknownCount ? '（原価未入力 ' + data.unknownCount + '件は粗利に含みません）' : '');
         document.getElementById('upd').textContent = data.updated ? '↻ ' + String(data.updated).split(' ').pop() : '';
 
         var items = data.items || [];
         if (!items.length) {
           contentEl.innerHTML = '<div class="clear">No sales yet<br>' +
-            '<span>今日（eBay時間）の購入はまだありません</span></div>';
+            '<span>今月の購入はまだありません</span></div>';
           updateFade();
           return;
         }
-        contentEl.innerHTML = items.map(function (item) {
-          var img = item.imageUrl
-            ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
-            : '<div class="noimg">🛍️</div>';
-          var profit = item.profitYen === null || item.profitYen === undefined
-            ? '<div class="profit unknown">原価未入力</div>'
-            : '<div class="profit' + (item.profitYen < 0 ? ' minus' : '') + '">' +
-              (item.profitYen < 0 ? '-' : '+') + yen(item.profitYen) + '</div>';
-          var inner = img +
-            '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') +
-            (item.qty > 1 ? ' ×' + item.qty : '') + '</div>' +
-            '<div class="meta">' + timeLabel(item.createdAt) + '・' + agoLabel(item.createdAt) + '</div>' +
-            profit + '</div>' + (item.orderId || item.sheetUrl ? '<div class="chev">›</div>' : '');
-          var href = item.orderId
-            ? 'https://www.ebay.com/sh/ord/details?orderid=' + encodeURIComponent(item.orderId)
-            : item.sheetUrl;
-          return '<div class="card">' + (href
-            ? '<a class="row" href="' + esc(href) + '">' + inner + '</a>'
-            : '<div class="row">' + inner + '</div>') + '</div>';
+        // 日付ごとにまとめる（サーバー側で新しい日付順）
+        var days = [], byDate = {};
+        items.forEach(function (item) {
+          if (!byDate[item.date]) { byDate[item.date] = []; days.push(item.date); }
+          byDate[item.date].push(item);
+        });
+        contentEl.innerHTML = days.map(function (date) {
+          var dayItems = byDate[date];
+          var dayTotal = dayItems.reduce(function (sum, t) {
+            return sum + (t.profitYen === null || t.profitYen === undefined ? 0 : t.profitYen);
+          }, 0);
+          var p = date.split('-');
+          var head = '<div class="dayhead"><span class="daybadge">' +
+            Number(p[1]) + '月' + Number(p[2]) + '日</span>' +
+            '<span class="daytotal' + (dayTotal < 0 ? ' minus' : '') + '">' +
+            (dayTotal < 0 ? '-' : '+') + yen(dayTotal) + '</span>' +
+            '<span class="daycount">' + dayItems.length + '個</span></div>';
+          return head + dayItems.map(function (item) {
+            var img = item.imageUrl
+              ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
+              : '<div class="noimg">🛍️</div>';
+            var profit = item.profitYen === null || item.profitYen === undefined
+              ? '<div class="profit unknown">原価未入力</div>'
+              : '<div class="profit' + (item.profitYen < 0 ? ' minus' : '') + '">' +
+                (item.profitYen < 0 ? '-' : '+') + yen(item.profitYen) + '</div>';
+            var inner = img +
+              '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') + '</div>' +
+              profit + '</div>' + (item.orderId || item.sheetUrl ? '<div class="chev">›</div>' : '');
+            var href = item.orderId
+              ? 'https://www.ebay.com/sh/ord/details?orderid=' + encodeURIComponent(item.orderId)
+              : item.sheetUrl;
+            return '<div class="card">' + (href
+              ? '<a class="row" href="' + esc(href) + '">' + inner + '</a>'
+              : '<div class="row">' + inner + '</div>') + '</div>';
+          }).join('');
         }).join('');
         updateFade();
       }
 
       function load() {
-        fetch(EXEC + '?file=last24hdata&key=' + encodeURIComponent(KEY))
+        fetch(EXEC + '?file=monthdata&key=' + encodeURIComponent(KEY))
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (!data || data.ok !== true) throw new Error('bad data');
