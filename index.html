@@ -6,32 +6,25 @@
     <link rel="icon" href="data:," />
     <title>返信待ち</title>
     <style>
-      html, body {
-        margin: 0;
-        padding: 0;
-        background: #F2F7FF;
-      }
+      body{--bg:#F2F7FF;--icon-bg:#E2EEFF;--accent:#3468BE;--pill-bg:#DA303E}
+      html, body { margin: 0; padding: 0; }
+      body { background: var(--bg); }
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
         color: #262A34;
         padding: calc(100px + env(safe-area-inset-top)) 20px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         box-sizing: border-box;
       }
-      .head { display: flex; align-items: flex-start; gap: 12px; position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: #F2F7FF; padding: calc(18px + env(safe-area-inset-top)) 20px 10px; }
-      .icon {
-        width: 44px; height: 44px; border-radius: 12px; background: #E2EEFF;
-        text-align: center; line-height: 44px; font-size: 22px; flex: none;
-      }
-      h1 { font-size: 26px; margin: 6px 0 0; color: #3468BE; }
-      .pill {
-        margin-left: auto; background: #DA303E; color: #fff; font-weight: 700;
-        font-size: 17px; border-radius: 18px; padding: 6px 18px; flex: none;
-      }
-      .pill.zero { background: #3468BE; }
-      .pill.loading { background: #A7AFBC; }
-      .badgecol { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
-      .badgecol .pill { margin-left: 0; }
-      .badgecol .upd { color: #999; font-size: 12px; }
+/* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
+.head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
+.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none}
+.head h1{margin:6px 0 0;font-size:26px;color:var(--accent)}
+.head .badgecol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.head .pill{background:var(--pill-bg);color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+.head .upd{color:#999;font-size:12px;white-space:nowrap}
+/* ===== /共通ヘッダー ===== */
+.head .pill.zero{background:var(--accent)}
+.head .pill.loading{background:#A7AFBC}
       .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
       .card {
         background: #fff; border: 1px solid #E4E8F0; border-radius: 16px;
@@ -94,11 +87,11 @@
     html,body{overscroll-behavior-y:none}</style>
   </head>
   <body>
-    <div class="head">
-      <div class="icon" aria-hidden="true">✉️</div>
-      <h1>返信待ち</h1>
-      <span class="badgecol"><span class="pill loading" id="count">…</span><span class="upd" id="upd"></span></span>
-    </div>
+<header class="head">
+  <div class="icon" aria-hidden="true">✉️</div>
+  <h1>返信待ち</h1>
+  <div class="badgecol"><div class="pill loading" id="count">…</div><div class="upd" id="upd"></div></div>
+</header>
     <p class="sub">対応が終わったものは「対応済みにする」で消せます</p>
     <div id="content">
       <div class="state"><div class="msg">読み込み中…</div></div>

@@ -2,38 +2,29 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>乗り換え案内</title>
 <style>
   * { box-sizing: border-box; }
+  body{--bg:#fff;--icon-bg:#FCE4F1;--accent:#00418E;--pill-bg:#4E8A1E}
   body {
-    margin: 0; padding: calc(130px + env(safe-area-inset-top)) 20px 28px;
+    margin: 0; padding: calc(100px + env(safe-area-inset-top)) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    color: #222; --page-bg: #fff; background: var(--page-bg);
+    color: #222; background: var(--bg);
     max-width: 520px; margin-left: auto; margin-right: auto;
     -webkit-text-size-adjust: 100%;
   }
-  .head {
-    display: flex; align-items: flex-start; gap: 12px;
-    position: fixed; top: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 520px; z-index: 5;
-    background: var(--page-bg);
-    padding: calc(18px + env(safe-area-inset-top)) 20px 10px;
-  }
-  .head-right { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
-  .head-icon {
-    width: 44px; height: 44px; border-radius: 12px; background: #FCE4F1;
-    text-align: center; line-height: 44px; font-size: 22px; flex: none;
-  }
-  .title { font-size: 26px; font-weight: 700; color: #00418E; margin-top: 6px; }
-  .pin-badge {
-    font-size: 17px; font-weight: 700; color: #fff; background: #4E8A1E;
-    border-radius: 18px; padding: 6px 18px; white-space: nowrap; flex: none;
-    max-width: 52vw; overflow: hidden; text-overflow: ellipsis;
-  }
-  .pin-badge.delayed { background: #D32F2F; }
-  .pin-badge.unknown { background: #888; }
-  .shown-at { font-size: 12px; color: #999; white-space: nowrap; }
+/* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
+.head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
+.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none}
+.head h1{margin:6px 0 0;font-size:26px;color:var(--accent)}
+.head .badgecol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.head .pill{background:var(--pill-bg);color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+.head .upd{color:#999;font-size:12px;white-space:nowrap}
+/* ===== /共通ヘッダー ===== */
+.head{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:520px}
+.head .pill.delayed{background:#D32F2F}
+.head .pill.unknown{background:#888}
   .delay-banner {
     background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
     text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
@@ -104,14 +95,11 @@
 </style>
 </head>
 <body>
-<div class="head">
-  <div class="head-icon">🚃</div>
-  <div class="title">乗り換え案内</div>
-  <div class="head-right">
-    <div class="pin-badge" id="statusBadge">平常運転</div>
-    <div class="shown-at" id="shownAt"></div>
-  </div>
-</div>
+<header class="head">
+  <div class="icon" aria-hidden="true">🚃</div>
+  <h1>乗り換え案内</h1>
+  <div class="badgecol"><div class="pill" id="statusBadge">平常運転</div><div class="upd" id="shownAt"></div></div>
+</header>
 <div class="delay-banner" id="delayBanner" style="display:none"></div>
 <button class="timetable-banner" id="timetableBanner" style="display:none">ダイヤ改正あり → タップで更新</button>
 <div id="content"></div>
@@ -249,7 +237,7 @@ function render(snap) {
   var badge = document.getElementById('statusBadge');
   if (snap.status && snap.status.text) {
     badge.textContent = snap.status.text;
-    badge.className = 'pin-badge' + (snap.status.delayed ? ' delayed'
+    badge.className = 'pill' + (snap.status.delayed ? ' delayed'
       : snap.status.unknown ? ' unknown' : '');
   }
   var banner = document.getElementById('delayBanner');
@@ -263,10 +251,10 @@ function render(snap) {
   if (snap.status && snap.status.delayed) {
     banner.textContent = snap.status.text;
     banner.style.display = '';
-    document.body.style.setProperty('--page-bg', '#FDECEA');
+    document.body.style.setProperty('--bg', '#FDECEA');
   } else {
     banner.style.display = 'none';
-    document.body.style.setProperty('--page-bg', '#fff');
+    document.body.style.setProperty('--bg', '#fff');
   }
   updatePrevLink();
 }
