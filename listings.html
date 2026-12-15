@@ -63,11 +63,13 @@ else fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function
  else{
   var days=[],byDate={};
   items.forEach(function(it){if(!byDate[it.date]){byDate[it.date]=[];days.push(it.date)}byDate[it.date].push(it)});
+  var todayPt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(!byDate[todayPt]){byDate[todayPt]=[];days.unshift(todayPt);}
   document.getElementById('list').innerHTML=days.map(function(date){
    var dayItems=byDate[date];
    var dayCount=dayItems.filter(function(it){return !it.relist&&!it.cancelled}).length;
    var p=date.split('-');
-   var head='<div class="dayhead"><span class="daybadge">'+Number(p[1])+'月'+Number(p[2])+'日</span>'
+   var head='<div class="dayhead"><span class="daybadge">'+(date===todayPt?'今日':Number(p[1])+'月'+Number(p[2])+'日')+'</span>'
     +'<span class="daycount">'+dayCount+'件</span></div>';
    return '<section>'+head+dayItems.map(card).join('')+'</section>';
   }).join('');
