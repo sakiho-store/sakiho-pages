@@ -385,6 +385,31 @@ checkTimetable();
     fetchLatest();
   }
 })();
+
+// 16時台〜20時台の全便一覧（タップ時はその時間の枠までスクロール）
+(function(){
+  var WEEKDAY={16:[1,11,21,32,41,51],17:[1,12,22,32,43,52],18:[2,12,23,33,43,53],19:[3,13,23,33,43,53],20:[2,13,23,32,43,53]};
+  var HOLIDAY={16:[0,10,20,30,42,50],17:[0,9,19,30,40,50],18:[0,10,21,30,40,50],19:[0,10,20,29,40,50],20:[0,10,20,30,41,53]};
+  var now=new Date(), day=now.getDay();
+  var table=(day===0||day===6)?HOLIDAY:WEEKDAY;
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<div class="divider"></div><div style="font-size:18px;font-weight:700;color:#00418E;margin-bottom:10px">16時台〜20時台 全便</div>';
+  var target=null;
+  [16,17,18,19,20].forEach(function(h){
+    table[h].forEach(function(m){
+      var dep=new Date(now); dep.setHours(h,m,0,0);
+      var arr=new Date(dep.getTime()+80*60000);
+      function fmt(d){return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+      var card=document.createElement('div');
+      card.style.cssText='background:#fff;border:1px solid #eee;border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)';
+      card.innerHTML='<b style="color:#00418E;font-size:18px">'+fmt(dep)+' 発／'+fmt(arr)+' 着</b><div style="color:#777;font-size:13px;margin-top:3px">中河原 → 本八幡・乗換2回</div>';
+      if(!target && dep>=now){target=card;card.style.border='2px solid #E6007E';}
+      wrap.appendChild(card);
+    });
+  });
+  document.body.appendChild(wrap);
+  if(target){setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'center'});},300);}
+})();
 </script>
 </body>
 </html>
