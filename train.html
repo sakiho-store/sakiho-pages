@@ -428,7 +428,7 @@ checkTimetable();
         wrap.appendChild(block);
       });
     });
-    if(target){setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},300);}
+    if(target){setTimeout(function(){window.scrollTo({top:target.getBoundingClientRect().top+window.scrollY-150,behavior:'smooth'});},300);}
   }
   renderAll(null);
   fetch(EXEC+'?file=trainall')
