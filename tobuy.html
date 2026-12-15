@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>仕入待ち</title>
 <style>
-body{--bg:#F5F0FA;--icon-bg:linear-gradient(135deg,#DDD6FE,#A78BFA);--accent:#7B5EA7;--pill-bg:linear-gradient(135deg,#A78BFA,#7B5EA7)}
+body{--bg:#FFF7E8;--icon-bg:linear-gradient(135deg,#FDE68A,#FBBF24);--accent:#E8930C;--pill-bg:linear-gradient(135deg,#FBBF24,#E8930C)}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:#222}
 /* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
 .head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
@@ -16,19 +16,19 @@ body{--bg:#F5F0FA;--icon-bg:linear-gradient(135deg,#DDD6FE,#A78BFA);--accent:#7B
 .head .pill.zero{background:var(--pill-bg)}
 main{padding:calc(100px + env(safe-area-inset-top)) 20px 70px}.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
-img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#EDE9FE}
+img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#FCEED6}
 .name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
 .due{font-weight:700}.due.urgent{display:inline-block;background:#E53935;color:#fff;border-radius:999px;padding:3px 12px}.card.urgent{background:#FFF1F1;border:2px solid #E53935}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700}
 .dayhead{position:sticky;top:calc(77px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;margin:0 -20px;padding:16px 20px 10px;background:var(--bg)}
 .dayhead:first-child{margin-top:0}
-.daybadge{background:linear-gradient(135deg,#A78BFA,#7B5EA7);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.daybadge{background:linear-gradient(135deg,#FBBF24,#E8930C);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
 .daycount{color:#767E8C;font-size:13px;white-space:nowrap}
-.empty{text-align:center;color:#7B5EA7;padding:48px 0;font-weight:700}
-.donebtn{display:block;width:100%;margin-top:10px;padding:10px;border:1.5px solid #F08C00;border-radius:12px;background:#FFF3E2;color:#7B5EA7;font-weight:700;font-size:15px}
-.donebtn:active{background:#EDE9FE}.donebtn:disabled{opacity:.5}
+.empty{text-align:center;color:#E8930C;padding:48px 0;font-weight:700}
+.donebtn{display:block;width:100%;margin-top:10px;padding:10px;border:1.5px solid #F08C00;border-radius:12px;background:#FFF3E2;color:#E8930C;font-weight:700;font-size:15px}
+.donebtn:active{background:#FCEED6}.donebtn:disabled{opacity:.5}
 #undo{position:fixed;left:16px;right:16px;bottom:18px;background:#333;color:#fff;border-radius:14px;padding:14px 16px;display:none;align-items:center;gap:12px;z-index:10;font-size:14px}
 #undo button{margin-left:auto;background:none;border:none;color:#FFB74D;font-weight:700;font-size:15px;flex:none}
-.fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(245,240,250,0) 0%,rgba(245,240,250,.32) 45%,rgba(245,240,250,.82) 80%,#F5F0FA 100%)}
+.fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(255,247,232,0) 0%,rgba(255,247,232,.32) 45%,rgba(255,247,232,.82) 80%,#FFF7E8 100%)}
 html,body{overscroll-behavior-y:none}</style></head><body>
 <header class="head">
   <div class="icon" aria-hidden="true">🛒</div>
