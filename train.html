@@ -409,7 +409,9 @@ checkTimetable();
       head.style.cssText='display:inline-block;background:linear-gradient(135deg,#F9A8C9,#E6007E);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
       head.textContent=h+'時台';
       row.appendChild(head);
-      wrap.appendChild(row);
+      var section=document.createElement('section');
+      section.appendChild(row);
+      wrap.appendChild(section);
       table[h].forEach(function(m){
         var dep=new Date(now); dep.setHours(h,m,0,0);
         var depText=h+':'+String(m).padStart(2,'0');
@@ -425,7 +427,7 @@ checkTimetable();
             +'<div class="meta">到着・経路を取得中…</div>';
         }
         if(!target && dep>=now) target=block;
-        wrap.appendChild(block);
+        section.appendChild(block);
       });
     });
     if(target){setTimeout(function(){window.scrollTo({top:target.getBoundingClientRect().top+window.scrollY-150,behavior:'smooth'});},300);}
