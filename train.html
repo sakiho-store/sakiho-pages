@@ -397,7 +397,7 @@ checkTimetable();
   function fmt(d){return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
   [16,17,18,19,20].forEach(function(h){
     var head=document.createElement('div');
-    head.style.cssText='display:inline-block;background:#E6007E;color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px;margin:36px 0 6px';
+    head.style.cssText='position:sticky;top:calc(100px + env(safe-area-inset-top));z-index:4;display:inline-block;background:#E6007E;color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px;margin:36px 0 6px';
     head.textContent=h+'時台';
     wrap.appendChild(head);
     table[h].forEach(function(m){
