@@ -19,6 +19,10 @@ a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inheri
 img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#FBDCE9}
 .name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
 .due{font-weight:700}.due.urgent{display:inline-block;background:#E53935;color:#fff;border-radius:999px;padding:3px 12px}.card.urgent{background:#FFF1F1;border:2px solid #E53935}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700}
+.dayhead{position:sticky;top:calc(80px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;margin:26px -20px 10px;padding:0 20px;background:var(--bg)}
+.dayhead:first-child{margin-top:0}
+.daybadge{background:#C2185B;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.daycount{color:#767E8C;font-size:13px;white-space:nowrap}
 .empty{text-align:center;color:#C2185B;padding:48px 0;font-weight:700}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;pointer-events:none;background:linear-gradient(to bottom,rgba(253,240,245,0) 0%,rgba(253,240,245,.32) 45%,rgba(253,240,245,.82) 80%,#FDF0F5 100%)}
 html,body{overscroll-behavior-y:none}</style></head><body>
@@ -43,12 +47,20 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
  var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='pill zero';
  document.getElementById('updated').textContent='↻ '+String(d.updated||'').split(' ')[1];
  if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 発送待ちなし</div>';return}
- document.getElementById('list').innerHTML=p.items.map(function(it){
+ var items=p.items.slice().sort(function(a,b){return a.days-b.days});
+ var html='',cur=null;
+ items.forEach(function(it){
+  if(it.days!==cur){cur=it.days;var cnt=items.filter(function(x){return x.days===cur}).length;
+   html+='<div class="dayhead"><span class="daybadge">'+daysLabel(cur)+'</span><span class="daycount">'+cnt+'件</span></div>';}
+  html+=cardHtml(it);
+ });
+ document.getElementById('list').innerHTML=html;
+ function cardHtml(it){
   var href=it.orderId?('https://www.ebay.com/sh/ord/details?orderid='+encodeURIComponent(it.orderId)):(it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#'));
   return '<div class="card'+(it.days<=3?' urgent':'')+'"><a class="row" href="'+esc(href)+'">'+
    (it.imageUrl?'<img class="thumb" src="'+esc(it.imageUrl)+'">':'<div class="thumb"></div>')+
    '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=3?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
-   '<div class="chev">›</div></a></div>'}).join('');
+   '<div class="chev">›</div></a></div>'}
  updateFade();
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
 </script><script>
