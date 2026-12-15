@@ -82,11 +82,11 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
  var items=p.items.slice().sort(function(a,b){return a.days-b.days});
  var html='',cur=null;
  items.forEach(function(it){
-  if(it.days!==cur){cur=it.days;var cnt=items.filter(function(x){return x.days===cur}).length;
-   html+='<div class="dayhead" data-days="'+cur+'"><span class="daybadge">'+daysLabel(cur)+'</span><span class="daycount">'+cnt+'件</span></div>';}
+  if(it.days!==cur){var first=(cur===null);cur=it.days;var cnt=items.filter(function(x){return x.days===cur}).length;
+   html+=(first?'':'</section>')+'<section><div class="dayhead" data-days="'+cur+'"><span class="daybadge">'+daysLabel(cur)+'</span><span class="daycount">'+cnt+'件</span></div>';}
   html+=cardHtml(it);
  });
- document.getElementById('list').innerHTML=html;
+ document.getElementById('list').innerHTML=html+'</section>';
  function cardHtml(it){
   var href=it.orderId?('https://www.ebay.com/sh/ord/details?orderid='+encodeURIComponent(it.orderId)):(it.itemId?('https://www.ebay.com/itm/'+encodeURIComponent(it.itemId)):(it.sheetUrl||'#'));
   return '<div class="card'+(it.days<=4?' urgent':'')+'" data-days="'+it.days+'"><a class="row" href="'+esc(href)+'">'+

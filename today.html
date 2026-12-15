@@ -165,7 +165,7 @@
             '<span class="daytotal' + (dayTotal < 0 ? ' minus' : '') + '">' +
             (dayTotal < 0 ? '-' : '+') + yen(dayTotal) + '</span>' +
             '<span class="daycount">' + dayItems.length + '個</span></div>';
-          return head + dayItems.map(function (item) {
+          return '<section>' + head + dayItems.map(function (item) {
             var img = item.imageUrl
               ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
               : '<div class="noimg">🛍️</div>';
@@ -182,7 +182,7 @@
             return '<div class="card">' + (href
               ? '<a class="row" href="' + esc(href) + '">' + inner + '</a>'
               : '<div class="row">' + inner + '</div>') + '</div>';
-          }).join('');
+          }).join('') + '</section>';
         }).join('');
         updateFade();
       }

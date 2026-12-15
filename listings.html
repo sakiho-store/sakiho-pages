@@ -69,7 +69,7 @@ else fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function
    var p=date.split('-');
    var head='<div class="dayhead"><span class="daybadge">'+Number(p[1])+'月'+Number(p[2])+'日</span>'
     +'<span class="daycount">'+dayCount+'件</span></div>';
-   return head+dayItems.map(card).join('');
+   return '<section>'+head+dayItems.map(card).join('')+'</section>';
   }).join('');
  }
  var now=new Date();
