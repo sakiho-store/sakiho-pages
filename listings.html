@@ -71,7 +71,7 @@ else fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function
    var p=date.split('-');
    var head='<div class="dayhead"><span class="daybadge">'+(date===todayPt?'今日':Number(p[1])+'月'+Number(p[2])+'日')+'</span>'
     +'<span class="daycount">'+dayCount+'件</span></div>';
-   return '<section>'+head+dayItems.map(card).join('')+'</section>';
+   return '<section>'+head+(dayItems.length?dayItems.map(card).join(''):'<div style="background:#EDE7F6;border:2px dashed #C4B5E8;border-radius:16px;padding:28px 12px;margin-bottom:12px;text-align:center;color:#7B5EA7;font-weight:700">今日の出品はまだありません</div>')+'</section>';
   }).join('');
  }
  var now=new Date();
