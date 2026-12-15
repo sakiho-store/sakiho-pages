@@ -258,9 +258,10 @@
           var sender = it.sender ? esc(it.sender) + ' ・ ' : '';
           return head + '<div class="card" data-id="' + esc(it.id) + '">' +
             '<a class="row" href="' + esc(replyUrl) + '" target="_blank" rel="noopener">' + img +
-            '<div class="col"><div class="summary">' + esc(it.summary) + '</div>' +
+            '<div class="col"><div class="summary">' + esc(it.translated || it.summary) + '</div>' +
             '<div class="age" style="color:' + ageColor + '">' + sender + age + '</div></div>' +
             '<span class="chev" aria-hidden="true">›</span></a>' +
+            (it.original ? '<details style="margin-top:10px"><summary style="color:#767E8C;font-size:13px;cursor:pointer">原文を表示</summary><div style="white-space:pre-wrap;font-size:14px;margin-top:6px">' + esc(it.original) + '</div></details>' : '') +
             '<button type="button" class="done">✓ 対応済みにする</button></div>';
         }).join('');
         contentEl.innerHTML = cards + '</section>' +
