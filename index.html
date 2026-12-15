@@ -241,7 +241,7 @@
             curH = it.hours;
             var cnt = items.filter(function (x) { return x.hours === curH; }).length;
             head = (cardsStarted ? '</section>' : '') + '<section><div class="dayhead"><span class="daybadge">' +
-              (curH < 1 ? '1h以内' : curH + 'h経過') + '</span><span class="daycount">' + cnt + '件</span></div>';
+              (curH < 1 ? '1h以内' : curH < 24 ? curH + 'h経過' : Math.floor(curH/24) + 'd ' + (curH%24) + 'h経過') + '</span><span class="daycount">' + cnt + '件</span></div>';
             cardsStarted = true;
           }
           var age = it.hours < 1 ? '1時間以内' : it.hours + '時間前';
