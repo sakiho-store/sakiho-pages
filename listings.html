@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>出品</title>
 <style>
-body{--bg:#F9F1E9;--icon-bg:linear-gradient(135deg,#E3CCA6,#BB8F6A);--accent:#845232;--pill-bg:linear-gradient(135deg,#CDA87E,#9A6B45)}
+body{--bg:#FDF6F9;--icon-bg:linear-gradient(135deg,#FBCFE8,#F9A8C9);--accent:#D14D82;--pill-bg:linear-gradient(135deg,#F9A8C9,#E56AA0)}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:#222}
 /* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
 .head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
@@ -18,14 +18,14 @@ body{--bg:#F9F1E9;--icon-bg:linear-gradient(135deg,#E3CCA6,#BB8F6A);--accent:#84
 main{padding:calc(100px + env(safe-area-inset-top)) 20px 70px}.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .card.relist{opacity:.55}
 a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
-img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#EAD9C2;flex:none}
+img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#FBDCE9;flex:none}
 .name{font-weight:700;font-size:15px;line-height:1.35}.meta{color:#888;font-size:13px;margin-top:4px}
-.note{color:#845232;font-weight:700}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700;flex:none}
-.empty{text-align:center;color:#845232;padding:48px 0;font-weight:700}
+.note{color:#D14D82;font-weight:700}.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700;flex:none}
+.empty{text-align:center;color:#D14D82;padding:48px 0;font-weight:700}
 .dayhead{position:sticky;top:calc(77px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;margin:0 -20px;padding:16px 20px 10px;background:var(--bg)}
 .dayhead:first-child{margin-top:0}
-.daybadge{background:linear-gradient(135deg,#CDA87E,#9A6B45);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
-.daycount{font-weight:800;color:#A67B52;font-size:18px;white-space:nowrap}
+.daybadge{background:linear-gradient(135deg,#F9A8C9,#E56AA0);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.daycount{font-weight:800;color:#E56AA0;font-size:18px;white-space:nowrap}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(to bottom,rgba(253,238,230,0) 0%,rgba(253,238,230,.32) 45%,rgba(253,238,230,.82) 80%,#FDEEE6 100%)}
 html,body{overscroll-behavior-y:none}</style></head><body>
 <header class="head">
@@ -48,7 +48,7 @@ function card(it){
  if(it.relist)meta+=' ・ <span class="note">再出品のため件数に含めていません</span>';
  if(it.cancelled)meta+=' ・ <span class="note">同日取消のため件数に含めていません</span>';
  return '<div class="card'+((it.relist||it.cancelled)?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
-  +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="" loading="lazy">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#EAD9C2;flex:none"></div>')
+  +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="" loading="lazy">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#FBDCE9;flex:none"></div>')
   +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
 }
 if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';}
