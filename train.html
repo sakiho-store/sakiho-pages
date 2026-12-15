@@ -396,6 +396,10 @@ checkTimetable();
   var target=null;
   function fmt(d){return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
   [16,17,18,19,20].forEach(function(h){
+    var head=document.createElement('div');
+    head.style.cssText='display:inline-block;background:#E6007E;color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:4px 14px;margin:12px 0 2px';
+    head.textContent=h+'時台';
+    wrap.appendChild(head);
     table[h].forEach(function(m){
       var dep=new Date(now); dep.setHours(h,m,0,0);
       var arr=new Date(dep.getTime()+81*60000);
