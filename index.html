@@ -24,6 +24,9 @@
 .head .upd{color:#999;font-size:12px;white-space:nowrap}
 /* ===== /共通ヘッダー ===== */
 .head .pill.zero{background:var(--pill-bg)}
+.dayhead{position:sticky;top:calc(77px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;margin:0 -20px;padding:16px 20px 10px;background:var(--bg)}
+.daybadge{background:linear-gradient(135deg,#8FB3E8,#3468BE);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.daycount{color:#767E8C;font-size:13px;white-space:nowrap}
 .head .pill.loading{background:#A7AFBC}
       .sub { color: #767E8C; font-size: 13px; margin: 10px 0 16px; }
       .card {
@@ -230,7 +233,17 @@
           updateFade();
           return;
         }
+        var curH = null;
+        var cardsStarted = false;
         var cards = items.map(function (it) {
+          var head = '';
+          if (it.hours !== curH) {
+            curH = it.hours;
+            var cnt = items.filter(function (x) { return x.hours === curH; }).length;
+            head = (cardsStarted ? '</section>' : '') + '<section><div class="dayhead"><span class="daybadge">' +
+              (curH < 1 ? '1h以内' : curH + 'h経過') + '</span><span class="daycount">' + cnt + '件</span></div>';
+            cardsStarted = true;
+          }
           var age = it.hours < 1 ? '1時間以内' : it.hours + '時間前';
           var ageColor = it.hours >= 12 ? '#DA303E' : '#767E8C';
           var img = it.imageUrl
@@ -243,14 +256,14 @@
             replyUrl = 'https://www.ebay.com/cnt/ViewMessage';
           }
           var sender = it.sender ? esc(it.sender) + ' ・ ' : '';
-          return '<div class="card" data-id="' + esc(it.id) + '">' +
+          return head + '<div class="card" data-id="' + esc(it.id) + '">' +
             '<a class="row" href="' + esc(replyUrl) + '" target="_blank" rel="noopener">' + img +
             '<div class="col"><div class="summary">' + esc(it.summary) + '</div>' +
             '<div class="age" style="color:' + ageColor + '">' + sender + age + '</div></div>' +
             '<span class="chev" aria-hidden="true">›</span></a>' +
             '<button type="button" class="done">✓ 対応済みにする</button></div>';
         }).join('');
-        contentEl.innerHTML = cards +
+        contentEl.innerHTML = cards + '</section>' +
           '<p class="note">新しいメッセージが来たら、また表示されます</p>';
         Array.prototype.forEach.call(contentEl.querySelectorAll('.done'), function (btn) {
           btn.addEventListener('click', function () { dismiss(btn); });
