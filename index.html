@@ -95,7 +95,6 @@
   <h1>返信</h1>
   <div class="badgecol"><div class="pill loading" id="count">…</div><div class="upd" id="upd"></div></div>
 </header>
-    <p class="sub">メッセージの日本語訳はDeepLで行っています</p>
     <p class="sub">対応が終わったものは「対応済みにする」で消せます</p>
     <div id="content">
       <div class="state"><div class="msg">読み込み中…</div></div>
@@ -265,7 +264,7 @@
           var sender = it.sender ? esc(it.sender) + ' ・ ' : '';
           return head + '<div class="card" data-id="' + esc(it.id) + '">' +
             '<a class="row" href="' + esc(replyUrl) + '" target="_blank" rel="noopener">' + img +
-            '<div class="col"><div class="summary">' + esc(it.translated || it.summary) + '</div>' +
+            '<div class="col"><div class="summary">' + esc(it.translated || it.summary) + (it.translated ? '<span style="color:#8a94a6">（DeepLで翻訳）</span>' : '') + '</div>' +
             '<div class="age" style="color:' + ageColor + '">' + sender + age + '</div></div>' +
             '<span class="chev" aria-hidden="true">›</span></a>' +
             (it.original ? '<details style="margin-top:10px"><summary style="color:#767E8C;font-size:13px;cursor:pointer">原文を表示</summary><div style="white-space:pre-wrap;font-size:14px;margin-top:6px">' + esc(it.original) + '</div></details>' : '') +
