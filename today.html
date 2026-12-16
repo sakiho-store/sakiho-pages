@@ -154,14 +154,20 @@
           if (!byDate[item.date]) { byDate[item.date] = []; days.push(item.date); }
           byDate[item.date].push(item);
         });
-        contentEl.innerHTML = days.map(function (date) {
+        var todayPT = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+        var emptyToday = '';
+        if (!byDate[todayPT]) {
+          emptyToday = '<section><div class="dayhead"><span class="daybadge">今日</span><span class="daycount">0個</span></div>' +
+            '<div style="border:2px dashed #A7D8B8;background:#EAF7EF;border-radius:16px;padding:28px 16px;text-align:center;color:#1E9E5A;font-weight:bold;margin-bottom:12px">今日の販売はまだありません</div></section>';
+        }
+        contentEl.innerHTML = emptyToday + days.map(function (date) {
           var dayItems = byDate[date];
           var dayTotal = dayItems.reduce(function (sum, t) {
             return sum + (t.profitYen === null || t.profitYen === undefined ? 0 : t.profitYen);
           }, 0);
           var p = date.split('-');
           var head = '<div class="dayhead"><span class="daybadge">' +
-            Number(p[1]) + '月' + Number(p[2]) + '日</span>' +
+            (date === todayPT ? '今日' : Number(p[1]) + '月' + Number(p[2]) + '日') + '</span>' +
             '<span class="daytotal' + (dayTotal < 0 ? ' minus' : '') + '">' +
             (dayTotal < 0 ? '-' : '+') + yen(dayTotal) + '</span>' +
             '<span class="daycount">' + dayItems.length + '個</span></div>';
