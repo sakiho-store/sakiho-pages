@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>分析</title>
+<style>
+body{--bg:#E6F2F2;--icon-bg:linear-gradient(135deg,#7FC8CE,#0E7C86);--accent:#0E7C86;--pill-bg:linear-gradient(135deg,#2AA5B1,#0E7C86)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:var(--bg);color:#222}
+/* ===== 共通ヘッダー（他ページと同一内容。色は body の変数で切替） ===== */
+.head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
+.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none}
+.head h1{margin:6px 0 0;font-size:26px;color:var(--accent)}
+.head .badgecol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.head .pill{background:var(--pill-bg);color:#fff;font-weight:700;font-size:17px;border-radius:18px;padding:6px 18px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+.head .upd{color:#999;font-size:12px;white-space:nowrap}
+/* ===== /共通ヘッダー ===== */
+.head .pill.loading{background:#A7AFBC}
+.sub{color:#5F7376;font-size:13px;margin:10px 0 16px;line-height:1.6}
+main{padding:calc(100px + env(safe-area-inset-top)) 20px 70px}
+.card{background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+a.row{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#D8ECEC;flex:none}
+.thumbph{width:64px;height:64px;border-radius:12px;background:#D8ECEC;flex:none}
+.name{font-weight:700;font-size:15px;line-height:1.35}
+.meta{color:#888;font-size:13px;margin-top:4px;line-height:1.5}
+.diff{color:#DA303E;font-weight:800}
+.chev{margin-left:auto;color:#5A6472;font-size:26px;font-weight:700;flex:none}
+.empty{text-align:center;color:#0E7C86;padding:48px 0;font-weight:700;line-height:1.8}
+.dayhead{position:sticky;top:calc(77px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:10px;margin:0 -20px;padding:16px 20px 10px;background:var(--bg)}
+.daybadge{background:linear-gradient(135deg,#2AA5B1,#0E7C86);color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 22px;white-space:nowrap}
+.daybadge.red{background:linear-gradient(135deg,#F87171,#DA303E)}
+.daybadge.orange{background:linear-gradient(135deg,#FBBF24,#E8930C)}
+.daybadge.gray{background:linear-gradient(135deg,#A7AFBC,#767E8C)}
+.daycount{font-weight:800;color:#0E7C86;font-size:18px;white-space:nowrap}
+.seller{font-size:15px;line-height:1.9}
+.seller b{color:#0E7C86}
+.fade{position:fixed;left:0;right:0;bottom:0;height:180px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(to bottom,rgba(230,242,242,0) 0%,rgba(230,242,242,.32) 45%,rgba(230,242,242,.82) 80%,#E6F2F2 100%)}
+html,body{overscroll-behavior-y:none}</style></head><body>
+<header class="head">
+  <div class="icon" aria-hidden="true">📊</div>
+  <h1>分析</h1>
+  <div class="badgecol"><div class="pill loading" id="badge">…</div><div class="upd" id="updated"></div></div>
+</header>
+<main><div class="sub" id="sub">読み込み中…</div><div id="list"><div class="empty">読み込み中…</div></div></main>
+<div class="fade" id="fade"></div>
+<script>
+var key=new URLSearchParams(location.search).get('key')||'';
+var API='https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function money(v){return (v===null||v===undefined)?'-':'$'+Number(v).toFixed(2)}
+function itemUrl(id){return 'https://www.ebay.com/itm/'+encodeURIComponent(id||'')}
+function updateFade(){var f=document.getElementById('fade');var max=document.documentElement.scrollHeight-innerHeight;
+ if(max<=10){f.style.opacity=0;return}var remain=max-scrollY;f.style.opacity=Math.min(1,remain/160)}
+addEventListener('scroll',updateFade,{passive:true});
+function section(badgeClass,label,count,inner){
+ return '<section><div class="dayhead"><span class="daybadge '+badgeClass+'">'+label+'</span>'
+  +'<span class="daycount">'+count+'件</span></div>'+inner+'</section>';
+}
+function thumb(url){return url?'<img class="thumb" src="'+esc(url)+'" alt="" loading="lazy">':'<div class="thumbph"></div>'}
+function losingCard(it){
+ var meta='自店 '+money(it.ownPriceUsd)+'＋送料 '+money(it.ownShippingUsd)+'（総額 '+money(it.ownTotalUsd)+'）<br>'
+  +'競合 '+esc(it.competitorSeller)+' 総額 '+money(it.competitorTotalUsd)
+  +' → <span class="diff">'+money(it.diffUsd)+' 高い</span>';
+ return '<div class="card"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
+  +'<div><div class="name">'+esc(it.ownTitle)+'</div><div class="meta">'+meta+'</div></div>'
+  +'<div class="chev">›</div></a></div>';
+}
+function unlistedCard(it){
+ var meta=esc(it.competitorSeller)+' ・ 総額 '+money(it.totalUsd)
+  +'（本体 '+money(it.priceUsd)+'＋送料 '+money(it.shippingUsd)+'）';
+ return '<div class="card"><a class="row" href="'+itemUrl(it.itemId)+'">'+thumb(it.imageUrl)
+  +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div>'
+  +'<div class="chev">›</div></a></div>';
+}
+function ambiguousCard(it){
+ var meta='競合 '+esc(it.competitorSeller)+' 総額 '+money(it.competitorTotalUsd)
+  +'<br>自店の近い商品: '+esc(it.ownTitle)+'（総額 '+money(it.ownTotalUsd)+'）';
+ return '<div class="card"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
+  +'<div><div class="name">'+esc(it.competitorTitle)+'</div><div class="meta">'+meta+'</div></div>'
+  +'<div class="chev">›</div></a></div>';
+}
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';}
+else fetch(API+'?file=analysis&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+ if(!d||d.ok!==true||!d.analysis)throw new Error('bad data');
+ var a=d.analysis;
+ var total=(a.unlistedCount||0)+(a.priceLosingCount||0);
+ var b=document.getElementById('badge');
+ b.textContent='要見直し '+total+'件'; b.className='pill';
+ document.getElementById('sub').textContent='競合トップ3（日本発送・新品シルバニアの出品数順。出品数は販売数の目安です）と自店出品 '+a.ownListings+'件を照合。価格は本体＋送料の総額で比較し、価格負けは差額$5以上、未出品は競合2社以上が出品している商品だけを数えています（未出品の全候補は'+(a.unlistedAllCount||0)+'件）。';
+ var sellers=(d.topSellers||[]).map(function(s,i){
+  return '<div class="seller"><b>'+(i+1)+'位</b> '+esc(s.username)+'（出品 '+s.count+'件・評価 '+(s.feedbackScore||'-')+'）</div>';
+ }).join('');
+ var html=section('','競合トップ3',(d.topSellers||[]).length,'<div class="card">'+sellers+'</div>');
+ html+=section('orange','価格負け',a.priceLosingCount||0,
+  (a.priceLosing||[]).length?(a.priceLosing||[]).map(losingCard).join(''):'<div class="card"><div class="meta">価格負けはありません</div></div>');
+ html+=section('red','未出品で売れている',a.unlistedCount||0,
+  (a.unlisted||[]).length?(a.unlisted||[]).map(unlistedCard).join(''):'<div class="card"><div class="meta">未出品の商品はありません</div></div>');
+ if(a.ambiguousCount){
+  html+=section('gray','要確認（同一商品か曖昧・上位30件）',a.ambiguousCount,(a.ambiguous||[]).map(ambiguousCard).join(''));
+ }
+ document.getElementById('list').innerHTML=html;
+ var now=new Date();
+ document.getElementById('updated').textContent='↻ '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ updateFade();
+}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>少し待って再読み込みしてください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';});
+</script></body></html>
