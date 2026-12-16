@@ -236,7 +236,10 @@ function render(snap) {
   var st = document.getElementById('status');
   var badge = document.getElementById('statusBadge');
   if (snap.status && snap.status.text) {
-    badge.textContent = snap.status.text;
+    // バッヂは短い表示だけにする (長い文だとタイトルが折り返してヘッダーが崩れる。
+    // 全文は遅延バナーとページ下部のステータスにそのまま出る)
+    badge.textContent = snap.status.delayed ? '⚠️ 遅延'
+      : snap.status.unknown ? '取得できず' : snap.status.text;
     badge.className = 'pill' + (snap.status.delayed ? ' delayed'
       : snap.status.unknown ? ' unknown' : '');
   }
@@ -370,7 +373,23 @@ checkTimetable();
 
 (function init() {
   var snap = null;
-  if (location.hash.length > 1) {
+  // ホームボタン (Scriptable) がiPhone側で取った運行情報を #status= で渡してくる。
+  // サーバー側は都営のページに弾かれて「取得できず」になることがあるため、
+  // ここで受け取った運行情報を表示し、サーバーの unknown では上書きしない
+  // (fetchLatest の保持ロジックが current.status を見て残す)。
+  if (location.hash.indexOf('#status=') === 0) {
+    try {
+      var passed = JSON.parse(decodeURIComponent(location.hash.slice(8)));
+      if (passed && passed.text) {
+        current = { status: passed };
+        var badge = document.getElementById('statusBadge');
+        badge.textContent = passed.delayed ? '⚠️ 遅延'
+          : passed.unknown ? '取得できず' : passed.text;
+        badge.className = 'pill' + (passed.delayed ? ' delayed'
+          : passed.unknown ? ' unknown' : '');
+      }
+    } catch (e) {}
+  } else if (location.hash.length > 1) {
     try { snap = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
   }
   var nav = (performance.getEntriesByType &&
