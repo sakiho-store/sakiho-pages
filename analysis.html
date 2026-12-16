@@ -84,7 +84,7 @@ else fetch(API+'?file=analysis&key='+encodeURIComponent(key)).then(function(r){r
  var a=d.analysis;
  var total=(a.unlistedCount||0)+(a.priceLosingCount||0);
  var b=document.getElementById('badge');
- b.textContent='見直し '+total+'件'; b.className='pill';
+ b.textContent=total+'件'; b.className='pill';
  document.getElementById('sub').textContent='競合トップ3（日本発送・新品シルバニアの出品数順。出品数は販売数の目安です）と自店出品 '+a.ownListings+'件を照合。価格は本体＋送料の総額で比較し、価格負けは差額$5以上、未出品は競合2社以上が出品している商品だけを数えています（未出品の全候補は'+(a.unlistedAllCount||0)+'件）。';
  var sellers=(d.topSellers||[]).map(function(s,i){
   return '<div class="seller"><b>'+(i+1)+'位</b> '+esc(s.username)+'（出品 '+s.count+'件・評価 '+(s.feedbackScore||'-')+'）</div>';
