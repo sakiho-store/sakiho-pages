@@ -430,7 +430,7 @@ checkTimetable();
         section.appendChild(block);
       });
     });
-    if(target){setTimeout(function(){window.scrollTo({top:target.getBoundingClientRect().top+window.scrollY-150,behavior:'smooth'});},300);}
+    if(target && !window.__scrolled){window.__scrolled=1;window.scrollTo(0,target.getBoundingClientRect().top+window.scrollY-150);}
   }
   renderAll(null);
   fetch(EXEC+'?file=trainall')
