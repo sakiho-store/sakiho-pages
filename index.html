@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" href="data:," />
-    <title>返信待ち</title>
+    <title>返信</title>
     <style>
       body{--bg:#F2F7FF;--icon-bg:linear-gradient(135deg,#BFDBFE,#8FB3E8);--accent:#3468BE;--pill-bg:linear-gradient(135deg,#8FB3E8,#3468BE)}
       html, body { margin: 0; padding: 0; }
@@ -92,7 +92,7 @@
   <body>
 <header class="head">
   <div class="icon" aria-hidden="true">✉️</div>
-  <h1>返信待ち</h1>
+  <h1>返信</h1>
   <div class="badgecol"><div class="pill loading" id="count">…</div><div class="upd" id="upd"></div></div>
 </header>
     <p class="sub">対応が終わったものは「対応済みにする」で消せます</p>
@@ -144,7 +144,7 @@
             '<button type="button" class="retry" id="retryBtn">もう一度読み込む</button>' +
             '<a class="btn direct" target="_blank" rel="noopener" href="' +
               esc(EXEC + '?file=unreplied&key=' + encodeURIComponent(KEY)) +
-            '">返信待ちページを直接開く</a></div>';
+            '">返信ページを直接開く</a></div>';
         }
         contentEl.innerHTML = '<div class="state"><div class="msg">' + esc(msg) + '</div>' +
           (detail ? '<div class="detail">' + esc(detail) + '</div>' : '') + actions + '</div>';
@@ -235,8 +235,8 @@
           return;
         }
         if (count === 0) {
-          contentEl.innerHTML = '<div class="clear">✓ 返信待ちなし<br>' +
-            '<span>返信待ちはありません</span></div>';
+          contentEl.innerHTML = '<div class="clear">✓ 返信なし<br>' +
+            '<span>返信はありません</span></div>';
           updateFade();
           return;
         }
@@ -282,7 +282,7 @@
       function load() {
         if (!KEY) {
           showState('鍵が渡っていません',
-            'ウィジェットの返信待ちをタップして開き直してください。', false);
+            'ウィジェットの返信をタップして開き直してください。', false);
           return;
         }
         contentEl.innerHTML = '<div class="state"><div class="msg">読み込み中…</div></div>';
