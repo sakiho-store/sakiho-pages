@@ -168,7 +168,12 @@
           lastId = id;
           lastCard = card;
           card.style.opacity = '0';
-          setTimeout(function () { card.style.display = 'none'; updateFade(); }, 300);
+          setTimeout(function () { card.style.display = 'none';
+            var sec = card.closest('section');
+            if (sec) { var vis = Array.prototype.filter.call(sec.querySelectorAll('.card'), function (c) { return c.style.display !== 'none'; });
+              var dh = sec.querySelector('.dayhead');
+              if (dh) { if (!vis.length) dh.style.display = 'none'; else { var dc = dh.querySelector('.daycount'); if (dc) dc.textContent = vis.length + '件'; } } }
+            updateFade(); }, 300);
           setCount(Math.max(0, parseInt(countEl.textContent, 10) - 1));
           var undoEl = document.getElementById('undo');
           undoEl.style.display = 'flex';
@@ -199,6 +204,8 @@
           if (lastCard) {
             lastCard.style.display = '';
             lastCard.style.opacity = '1';
+            var sec2 = lastCard.closest('section');
+            if (sec2) { var dh2 = sec2.querySelector('.dayhead'); if (dh2) dh2.style.display = ''; }
             var b = lastCard.querySelector('.done');
             if (b) b.disabled = false;
           }
