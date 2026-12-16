@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利益計算（スマホ用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1c2433;--mute:#6b7586;--line:#e3e7ee;--brand:#b03030;--brand-ink:#fff;--accent:#fdecec;--best-bg:#ffe8cc;--best-ink:#cc3f00;--ok:#1a7f4b;--warn:#b42318;--field:#f7f9fc}
+body.rev{--brand:#285199;--accent:#e8f0fd}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--card:#1a212c;--ink:#e8ecf3;--mute:#9aa5b7;--line:#2b3442;--brand:#e06565;--brand-ink:#1c0d0d;--accent:#3a2020;--best-bg:#3b2a17;--best-ink:#ffab70;--ok:#5fd39a;--warn:#ff8f85;--field:#141a23}
+body.rev{--brand:#6c9bf0;--brand-ink:#0d1626;--accent:#1f2b42}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;padding-bottom:40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:0 12px}
+.sticky{position:sticky;top:0;z-index:10;background:var(--brand);color:var(--brand-ink);padding:10px 14px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:background .15s}
+.modes{display:flex;gap:6px;max-width:520px;margin:0 auto 10px;background:rgba(0,0,0,.18);border-radius:11px;padding:4px}
+.modes button{flex:1;font:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:9px 4px;min-height:42px;background:transparent;color:var(--brand-ink);opacity:.75;cursor:pointer}
+.modes button.on{background:var(--card);color:var(--ink);opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sticky .row{display:flex;gap:10px;max-width:520px;margin:0 auto}
+.sticky .cell{flex:1;min-width:0}
+.sticky .lab{font-size:11px;opacity:.85;letter-spacing:.02em}
+.sticky .big{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.sticky .big.neg{color:#ffd7d2}
+body.rev .sticky .big.neg{color:#ffb4ab}
+.sticky .sub{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
+.sticky .hint{max-width:520px;margin:6px auto 0;font-size:11.5px;opacity:.85}
+h2{font-size:14px;margin:0;padding:10px 14px;background:var(--brand);color:var(--brand-ink);border-radius:12px 12px 0 0;font-weight:700;transition:background .15s}
+.card{background:var(--card);border-radius:12px;margin:14px 0;box-shadow:0 1px 3px rgba(20,30,50,.08);overflow:hidden}
+.body{padding:6px 14px 12px}
+.f{display:block;padding:9px 0;border-bottom:1px solid var(--line)}
+.f:last-child{border-bottom:0}
+.f>.l{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.f .note{font-size:12px;color:var(--mute);margin-top:4px}
+input[type=number],input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio .u{font-size:11px;color:var(--mute);text-align:center;margin-top:2px}
+.unit{position:relative}
+.unit input{padding-right:34px}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px;pointer-events:none}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);min-height:48px;cursor:pointer;gap:10px}
+.tog:last-child{border-bottom:0}
+.tog .t{font-size:14.5px}
+.tog .t small{display:block;color:var(--mute);font-size:12px}
+.sw{position:relative;flex:none;width:48px;height:28px;border-radius:14px;background:var(--line);transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.tog input{position:absolute;opacity:0;pointer-events:none}
+.tog input:checked+.sw{background:var(--brand)}
+.tog input:checked+.sw::after{left:23px}
+.tog input:focus-visible+.sw{outline:2px solid var(--brand);outline-offset:2px}
+.sum{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sum:last-child{border-bottom:0}
+.sum b{font-variant-numeric:tabular-nums}
+.sum b.neg{color:var(--warn)}
+.area{padding:10px 14px 4px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);background:var(--card)}
+.area:first-child{border-top:0}
+.ship{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+.area+.ship{border-top:0}
+.ship .n{min-width:0}
+.ship .n .nm{font-size:14px}
+.ship .n .dt{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ship .p{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:8px;padding:2px 8px}
+.ship.best .p{background:var(--best-bg);color:var(--best-ink)}
+.ship.na .nm,.ship.na .p{color:var(--mute);text-decoration:line-through;font-weight:400}
+.ship.na .dt{display:none}
+.foot{font-size:12px;color:var(--mute);padding:4px 14px 14px;line-height:1.6}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.set label:last-child{border-bottom:0}
+.set label span{flex:1}
+.set input{width:110px;min-height:40px;text-align:right}
+details>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"＋";color:var(--mute)}
+details[open]>summary::after{content:"－"}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:9px;padding:10px 14px;min-height:44px;cursor:pointer}
+.sync{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:8px 12px;background:var(--accent);border-radius:10px;font-size:12.5px;color:var(--ink)}
+.sync.ok{color:var(--ok)}
+.sync.bad{color:var(--warn)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;flex:none}
+</style>
+</head>
+<body>
+
+<div class="sticky" id="stick">
+  <div class="modes" role="tablist" aria-label="計算の向き">
+    <button type="button" id="modeFwd" role="tab">粗利率 → 売価</button>
+    <button type="button" id="modeRev" role="tab">売価 → 粗利</button>
+  </div>
+  <div class="row">
+    <div class="cell"><div class="lab" id="labL">推奨売価</div><div class="big" id="bigL">$0.00</div><div class="sub" id="subL">¥0</div></div>
+    <div class="cell"><div class="lab" id="labR">粗利（全配送方法で共通）</div><div class="big" id="bigR">$0.00</div><div class="sub" id="subR">¥0</div></div>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div class="wrap">
+
+<div class="sync" id="sync" role="status"><span id="syncTx">保存済みの値で計算しています</span><button class="btn sm" id="syncBtn" type="button">シートと同期</button></div>
+
+<section class="card">
+  <h2>① 商品情報</h2>
+  <div class="body">
+    <label class="f"><span class="l">仕入価格（円）</span>
+      <div class="unit"><input id="yen" type="number" inputmode="decimal" min="0" placeholder="例 3000"><span>円</span></div></label>
+    <label class="f"><span class="l">カテゴリー</span><select id="cat"></select></label>
+    <label class="f"><span class="l">梱包サイズ</span><select id="pack"></select></label>
+    <div class="f"><span class="l">サイズ（縦・横・高 cm）</span>
+      <div class="trio">
+        <div><input id="dl" type="number" inputmode="decimal" min="0" aria-label="縦 cm"><div class="u">縦</div></div>
+        <div><input id="dw" type="number" inputmode="decimal" min="0" aria-label="横 cm"><div class="u">横</div></div>
+        <div><input id="dh" type="number" inputmode="decimal" min="0" aria-label="高 cm"><div class="u">高</div></div>
+      </div></div>
+    <label class="f"><span class="l">重さ（kg）商品のみ</span>
+      <div class="unit"><input id="wt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例 0.35"><span>kg</span></div>
+      <div class="note" id="wnote"></div></label>
+    <label class="tog"><span class="t">バッテリーを含む<small>オンにするとEconomyが対象外になります</small></span><input type="checkbox" id="bat"><span class="sw"></span></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>② 販売条件</h2>
+  <div class="body">
+    <label class="f" id="mgRow"><span class="l">目標粗利率</span><select id="mg"></select></label>
+    <label class="f" id="priceRow" style="display:none"><span class="l">設定売価（ドル）</span>
+      <div class="unit"><input id="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例 47.92"><span>$</span></div></label>
+    <label class="f"><span class="l">為替（円／ドル）</span>
+      <div class="unit"><input id="fx" type="number" inputmode="decimal" min="1" step="0.1"><span>円</span></div>
+      <div class="note" id="fxn"></div></label>
+    <label class="tog"><span class="t">広告（プロモート）<small id="adn"></small></span><input type="checkbox" id="ad"><span class="sw"></span></label>
+    <label class="tog"><span class="t">消費税還付を見込む<small id="rfn"></small></span><input type="checkbox" id="rf"><span class="sw"></span></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>③ 計算結果</h2>
+  <div class="body" id="res"></div>
+</section>
+
+<section class="card">
+  <h2>④ 国・配送方法ごとの追加送料</h2>
+  <div id="ships"></div>
+  <div class="foot" id="shipsNote"></div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>⑤ 料金・手数料の設定</summary>
+    <div class="body set" id="set"></div>
+    <div class="body"><button class="btn" id="reset" type="button">設定を初期値に戻す</button></div>
+  </details>
+  <div class="foot" id="dataNote"></div>
+</section>
+
+</div>
+
+<script>
+"use strict";
+/* 埋め込み初期値（利益計算シートから生成。シートと同期すると最新値に置き換わります） */
+const EMBEDDED = {"W":[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0],"R":{"ECO_US":[1157.0,1289.0,1491.0,1677.0,1943.0,2096.0,2189.0,2549.0,2660.0,2848.0,2958.0,3065.0,3174.0,3493.0,3599.0,3711.0,3816.0,3928.0,4768.0,4947.0,5264.0,5973.0,6562.0,7266.0,8615.0,11065.0,11789.0,12576.0,13354.0,14344.0,15144.0,15932.0,16563.0,17119.0,18019.0,18522.0,19122.0,19677.0,20338.0,20936.0,21585.0,22131.0,22685.0,23454.0,23766.0,24509.0,25139.0,26547.0,27138.0,27817.0,28478.0,29144.0,29687.0,30372.0,31062.0,32016.0],"ECO_GB":[885.0,1012.0,1173.0,1349.0,1482.0,1606.0,1746.0,1856.0,2000.0,2113.0,2274.0,2407.0,2537.0,2651.0,2779.0,2893.0,3050.0,3166.0,3298.0,3414.0,4152.0,4805.0,5432.0,6047.0,6676.0,7366.0,8001.0,8622.0,9257.0,9879.0,10515.0,11137.0,11773.0,12393.0,13029.0,13651.0,14286.0,14908.0,15544.0,16165.0,16800.0,17421.0,18058.0,18679.0,19519.0,20147.0,20789.0,21418.0,22061.0,22689.0,23332.0,23959.0,24602.0,25230.0,25873.0,26501.0],"ECO_AU":[1077.0,1247.0,1422.0,1451.0,1537.0,1709.0,1742.0,1883.0,1950.0,1950.0,2017.0,2050.0,2083.0,2322.0,2322.0,2322.0,2322.0,2569.0,2974.0,2974.0,2974.0,3307.0,3787.0,4120.0,4288.0,4989.0,5155.0,5489.0,5656.0,6580.0,6748.0,7082.0,7250.0,7584.0,7751.0,8085.0,8251.0,8586.0,8753.0,9088.0,9255.0,9589.0,9755.0,10091.0,10258.0,10591.0,10760.0,11093.0,11261.0,12808.0,12975.0,13309.0,13477.0,13811.0,13978.0,14313.0],"FDX_E":[2082.0,2082.0,2082.0,2082.0,2082.0,2558.0,2558.0,2558.0,2558.0,2558.0,2797.0,2797.0,2797.0,2797.0,2797.0,3061.0,3061.0,3061.0,3061.0,3061.0,3328.0,3492.0,3549.0,3973.0,4395.0,4718.0,5043.0,5366.0,5734.0,6183.0,6575.0,6761.0,6947.0,7131.0,8735.0,8958.0,9195.0,9432.0,9672.0,9910.0,11323.0,11589.0,11854.0,12120.0,12385.0,12650.0,12915.0,14544.0,14837.0,15129.0,15422.0,15715.0,16007.0,16300.0,16594.0,16887.0],"FDX_F":[2115.0,2115.0,2115.0,2115.0,2115.0,2599.0,2599.0,2599.0,2599.0,2599.0,2840.0,2840.0,2840.0,2840.0,2840.0,3108.0,3108.0,3108.0,3108.0,3108.0,3383.0,3540.0,3593.0,4022.0,4451.0,4718.0,5043.0,5366.0,5735.0,6184.0,6683.0,6871.0,7060.0,7249.0,8865.0,9089.0,9346.0,9602.0,9861.0,10116.0,11439.0,11723.0,12006.0,12289.0,12573.0,12857.0,13140.0,14631.0,14940.0,15249.0,15559.0,15867.0,16177.0,16485.0,16794.0,17104.0],"FDX_M":[2071.0,2071.0,2071.0,2071.0,2071.0,2417.0,2417.0,2417.0,2417.0,2417.0,2814.0,2814.0,2814.0,2814.0,2814.0,3161.0,3161.0,3161.0,3161.0,3161.0,3512.0,3535.0,3594.0,3904.0,4218.0,4530.0,5273.0,5491.0,5708.0,5925.0,6142.0,6360.0,6577.0,6794.0,8251.0,8507.0,8680.0,8855.0,9031.0,9206.0,10814.0,11017.0,11218.0,11420.0,11622.0,11823.0,12025.0,13878.0,14106.0,14334.0,14563.0,14792.0,15020.0,15252.0,15477.0,15707.0],"FDX_U":[2737.0,2737.0,2737.0,2737.0,2737.0,3014.0,3014.0,3014.0,3014.0,3014.0,3024.0,3024.0,3024.0,3024.0,3024.0,3339.0,3339.0,3339.0,3339.0,3339.0,3656.0,3950.0,4242.0,4535.0,4828.0,5124.0,5337.0,5637.0,5937.0,6235.0,6536.0,6836.0,7135.0,7435.0,8438.0,8764.0,9028.0,9292.0,9555.0,9819.0,21180.0,21733.0,22287.0,22840.0,23394.0,23948.0,24500.0,25053.0,25607.0,26160.0,26715.0,27267.0,27820.0,28375.0,28928.0,29484.0],"FDX_H":[2721.0,2721.0,2721.0,2721.0,2721.0,3356.0,3356.0,3356.0,3356.0,3356.0,3993.0,3993.0,3993.0,3993.0,3993.0,4487.0,4487.0,4487.0,4487.0,4487.0,4981.0,5249.0,5370.0,5837.0,6304.0,6770.0,8181.0,8518.0,8855.0,9192.0,9529.0,9868.0,10204.0,10541.0,12823.0,13224.0,13495.0,13766.0,14039.0,14311.0,16807.0,17119.0,17432.0,17745.0,18062.0,18372.0,18687.0,21638.0,21994.0,22350.0,22706.0,23065.0,23422.0,23777.0,24136.0,24494.0],"FDX_G":[2466.0,2466.0,2466.0,2466.0,2466.0,3981.0,3981.0,3981.0,3981.0,3981.0,5068.0,5068.0,5068.0,5068.0,5068.0,5834.0,5834.0,5834.0,5834.0,5834.0,6608.0,9025.0,10024.0,10954.0,11885.0,12815.0,15195.0,15613.0,16031.0,16449.0,16867.0,17285.0,17702.0,18121.0,21901.0,22396.0,22949.0,23503.0,24057.0,24609.0,34314.0,35070.0,35824.0,36578.0,37333.0,38087.0,38843.0,38843.0,39577.0,40317.0,41059.0,41798.0,42538.0,43278.0,44019.0,44759.0],"FDX_V":[1952.0,1952.0,1952.0,1952.0,1952.0,2050.0,2050.0,2050.0,2050.0,2050.0,2148.0,2148.0,2148.0,2148.0,2148.0,2329.0,2329.0,2329.0,2329.0,2329.0,2513.0,2693.0,2872.0,3053.0,3233.0,3414.0,3636.0,3777.0,3916.0,4056.0,4195.0,4336.0,4476.0,4616.0,4756.0,4896.0,5024.0,5148.0,5274.0,5402.0,6762.0,6915.0,7070.0,7225.0,7379.0,7532.0,7687.0,7842.0,7997.0,8151.0,8304.0,8459.0,8614.0,8768.0,8922.0,9077.0],"FDX_X":[2267.0,2267.0,2267.0,2267.0,2267.0,2383.0,2383.0,2383.0,2383.0,2383.0,2482.0,2482.0,2482.0,2482.0,2482.0,2690.0,2690.0,2690.0,2690.0,2690.0,2903.0,3109.0,3317.0,3524.0,3734.0,3943.0,3952.0,4106.0,4257.0,4409.0,4561.0,4713.0,4866.0,5018.0,5170.0,5322.0,5461.0,5596.0,5735.0,5870.0,9001.0,9207.0,9411.0,9618.0,9823.0,10028.0,10234.0,10438.0,10644.0,10849.0,11054.0,11261.0,11467.0,11671.0,11878.0,12083.0],"FDX_Z":[2301.0,2301.0,2301.0,2301.0,2301.0,2399.0,2399.0,2399.0,2399.0,2399.0,2500.0,2500.0,2500.0,2500.0,2500.0,2708.0,2708.0,2708.0,2708.0,2708.0,2921.0,3132.0,3340.0,3551.0,3759.0,3969.0,4204.0,4366.0,4528.0,4689.0,4852.0,5014.0,5174.0,5337.0,5499.0,5662.0,5807.0,5953.0,6099.0,6245.0,8484.0,8678.0,8873.0,9065.0,9258.0,9453.0,9646.0,9839.0,10034.0,10228.0,10422.0,10616.0,10808.0,11002.0,11196.0,11389.0],"FDX_Y":[1891.0,1891.0,1891.0,1891.0,1891.0,1996.0,1996.0,1996.0,1996.0,1996.0,2084.0,2084.0,2084.0,2084.0,2084.0,2253.0,2253.0,2253.0,2253.0,2253.0,2424.0,2595.0,2765.0,2937.0,3107.0,3278.0,3454.0,3611.0,3765.0,3923.0,4079.0,4235.0,4390.0,4547.0,4703.0,4860.0,4965.0,5070.0,5176.0,5282.0,10294.0,10495.0,10697.0,10899.0,11100.0,11302.0,11504.0,11706.0,11906.0,12107.0,12310.0,12511.0,12712.0,12915.0,13116.0,13318.0],"FDX_W":[2481.0,2481.0,2481.0,2481.0,2481.0,2576.0,2576.0,2576.0,2576.0,2576.0,2644.0,2644.0,2644.0,2644.0,2644.0,2866.0,2866.0,2866.0,2866.0,2866.0,3091.0,3314.0,3534.0,3756.0,3979.0,4198.0,4221.0,4381.0,4545.0,4707.0,4869.0,5032.0,5194.0,5358.0,5521.0,5684.0,5829.0,5976.0,6122.0,6268.0,8202.0,8389.0,8573.0,8762.0,8949.0,9136.0,9324.0,9512.0,9698.0,9885.0,10072.0,10260.0,10447.0,10635.0,10820.0,11007.0],"FDX_T":[2859.0,2859.0,2859.0,2859.0,2859.0,3024.0,3024.0,3024.0,3024.0,3024.0,3188.0,3188.0,3188.0,3188.0,3188.0,3501.0,3501.0,3501.0,3501.0,3501.0,3818.0,4184.0,4552.0,4919.0,5287.0,5654.0,5657.0,5828.0,5999.0,6169.0,6339.0,6511.0,6681.0,6852.0,7023.0,7195.0,7338.0,7484.0,7630.0,7774.0,10390.0,10581.0,10771.0,10960.0,11151.0,11340.0,11530.0,11720.0,11910.0,12100.0,12290.0,12480.0,12671.0,12860.0,13051.0,13240.0],"DHL_10":[2727.0,2727.0,2727.0,2727.0,2727.0,3078.0,3078.0,3078.0,3078.0,3078.0,3207.0,3207.0,3207.0,3207.0,3207.0,3365.0,3365.0,3365.0,3365.0,3365.0,3753.0,4138.0,4616.0,5010.0,5405.0,5800.0,6194.0,6587.0,7035.0,7580.0,8123.0,8667.0,9209.0,9752.0,10296.0,10839.0,11382.0,11925.0,12469.0,13012.0,13555.0,14099.0,14641.0,15185.0,15728.0,16273.0,16816.0,17360.0,17903.0,18446.0,18990.0,19533.0,20078.0,20621.0,21165.0,21708.0],"DHL_5":[2419.0,2419.0,2419.0,2419.0,2419.0,2730.0,2730.0,2730.0,2730.0,2730.0,2844.0,2844.0,2844.0,2844.0,2844.0,2984.0,2984.0,2984.0,2984.0,2984.0,3327.0,3666.0,4089.0,4437.0,4788.0,5136.0,5484.0,5832.0,6251.0,6727.0,7200.0,7676.0,8150.0,8627.0,9108.0,9587.0,10068.0,10548.0,11028.0,11509.0,11989.0,12470.0,12949.0,13430.0,13910.0,14392.0,14872.0,15353.0,15834.0,16314.0,16796.0,17276.0,17757.0,18238.0,18719.0,19200.0],"DHL_6":[2265.0,2265.0,2265.0,2265.0,2265.0,3177.0,3177.0,3177.0,3177.0,3177.0,3482.0,3482.0,3482.0,3482.0,3482.0,3848.0,3848.0,3848.0,3848.0,3848.0,4275.0,4763.0,5294.0,5702.0,5830.0,5956.0,6082.0,6210.0,6272.0,6335.0,6410.0,6483.0,7022.0,7563.0,7958.0,8355.0,8935.0,9340.0,9748.0,10152.0,10558.0,10964.0,14546.0,18233.0,20677.0,23120.0,23773.0,24427.0,25080.0,25734.0,26387.0,27041.0,27694.0,28348.0,29002.0,29655.0],"DHL_11":[2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2496.0,2504.0,2504.0,2504.0,2504.0,2504.0,4232.0,4250.0,4374.0,4391.0,4402.0,4407.0,5807.0,7295.0,8785.0,10274.0,11762.0,13253.0,14742.0,16229.0,17720.0,19209.0,19566.0,19923.0,20280.0,20637.0,20995.0,21353.0,21709.0,22068.0,22425.0,22782.0,23139.0,23495.0,23852.0,24208.0,24565.0,24921.0,25277.0,25634.0,25991.0,26348.0],"DHL_1":[2054.0,2054.0,2054.0,2054.0,2054.0,2054.0,2054.0,2054.0,2054.0,2054.0,2544.0,2544.0,2544.0,2544.0,2544.0,2981.0,2981.0,2981.0,2981.0,2981.0,3271.0,3416.0,3631.0,3973.0,4128.0,4283.0,4905.0,5528.0,6153.0,6777.0,7400.0,8025.0,8647.0,9270.0,9895.0,10519.0,11220.0,11923.0,12623.0,13325.0,14026.0,14727.0,15397.0,16099.0,16800.0,17501.0,18204.0,18906.0,19608.0,20310.0,21011.0,21713.0,22415.0,23117.0,23819.0,24521.0],"DHL_2":[2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2545.0,2545.0,2545.0,2545.0,2545.0,2982.0,2982.0,2982.0,2982.0,2982.0,3272.0,3417.0,3632.0,3975.0,4130.0,4285.0,4906.0,5531.0,6154.0,6778.0,7401.0,8026.0,8648.0,9272.0,9896.0,10520.0,11222.0,11924.0,12624.0,13326.0,14027.0,14728.0,15398.0,16101.0,16802.0,17503.0,18205.0,18907.0,19609.0,20311.0,21012.0,21714.0,22416.0,23118.0,23820.0,24522.0],"DHL_3":[2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2150.0,2545.0,2545.0,2545.0,2545.0,2545.0,2982.0,2982.0,2982.0,2982.0,2982.0,3272.0,3417.0,3632.0,3975.0,4130.0,4285.0,4906.0,5531.0,6154.0,6778.0,7401.0,8026.0,8648.0,9272.0,9896.0,10520.0,11222.0,11924.0,12624.0,13326.0,14027.0,14728.0,15398.0,16101.0,16802.0,17503.0,18205.0,18907.0,19609.0,20311.0,21012.0,21714.0,22416.0,23118.0,23820.0,24522.0],"EPK":[880.0,1060.0,1240.0,1420.0,1600.0,1780.0,1960.0,2140.0,2320.0,2500.0,2680.0,2860.0,3040.0,3220.0,3400.0,3580.0,3760.0,3940.0,4120.0,4300.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"UPS_AU":[2700.0,2700.0,2700.0,2700.0,2700.0,2700.0,2700.0,2700.0,2700.0,2700.0,2900.0,2900.0,2900.0,2900.0,2900.0,2900.0,2900.0,2900.0,2900.0,2900.0,4400.0,4400.0,5800.0,5800.0,7300.0,7300.0,8500.0,8500.0,9800.0,9800.0,11100.0,11100.0,12400.0,12400.0,13700.0,13700.0,15000.0,15000.0,16200.0,16200.0,17500.0,17500.0,18800.0,18800.0,20100.0,20100.0,21400.0,21400.0,22700.0,22700.0,null,null,null,null,null,null],"EPK_2027":[1190.0,1380.0,1570.0,1760.0,1950.0,2140.0,2330.0,2520.0,2710.0,2900.0,3090.0,3280.0,3470.0,3660.0,3850.0,4040.0,4230.0,4420.0,4610.0,4800.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"IP_F":[2369.0,2369.0,2369.0,2369.0,2369.0,2655.0,2655.0,2655.0,2655.0,2655.0,2850.0,2850.0,2850.0,2850.0,2850.0,2859.0,2859.0,2859.0,2859.0,2859.0,3186.0,3755.0,3757.0,4252.0,4746.0,5241.0,6429.0,6587.0,6746.0,6905.0,7065.0,7224.0,7383.0,7541.0,9590.0,9788.0,9967.0,10146.0,10325.0,10505.0,12411.0,12620.0,12828.0,13035.0,13243.0,13451.0,13659.0,15914.0,16153.0,16391.0,16631.0,16870.0,17107.0,17346.0,17585.0,17823.0],"IP_M":[2484.0,2484.0,2484.0,2484.0,2484.0,2712.0,2712.0,2712.0,2712.0,2712.0,2926.0,2926.0,2926.0,2926.0,2926.0,2926.0,2926.0,2926.0,2926.0,2926.0,3335.0,3753.0,3757.0,4133.0,4509.0,4884.0,5734.0,5927.0,6120.0,6314.0,6505.0,6698.0,6891.0,7084.0,8880.0,9115.0,9247.0,9379.0,9512.0,9644.0,11634.0,11792.0,11948.0,12105.0,12264.0,12421.0,12578.0,14973.0,15157.0,15343.0,15528.0,15713.0,15897.0,16083.0,16267.0,16358.0],"IP_U":[4202.0,4202.0,4202.0,4202.0,4202.0,4923.0,4923.0,4923.0,4923.0,4923.0,5814.0,5814.0,5814.0,5814.0,5814.0,6525.0,6525.0,6525.0,6525.0,6525.0,7393.0,8247.0,8604.0,9410.0,10217.0,11023.0,12722.0,13295.0,13868.0,14440.0,15014.0,15587.0,16159.0,16731.0,20767.0,21455.0,21873.0,22291.0,22710.0,23129.0,25549.0,26003.0,26458.0,26911.0,27365.0,27818.0,28272.0,28754.0,29207.0,29663.0,30116.0,30570.0,31025.0,31479.0,31934.0,32388.0],"IP_G":[4284.0,4284.0,4284.0,4284.0,4284.0,4987.0,4987.0,4987.0,4987.0,4987.0,6144.0,6144.0,6144.0,6144.0,6144.0,7250.0,7250.0,7250.0,7250.0,7250.0,8437.0,9587.0,10461.0,11583.0,12702.0,13822.0,16508.0,16841.0,17174.0,17506.0,17840.0,18174.0,18507.0,18839.0,23632.0,24043.0,24456.0,24870.0,25283.0,25697.0,37060.0,37647.0,38234.0,38821.0,39407.0,39995.0,40581.0,41214.0,41802.0,42389.0,42977.0,43564.0,44151.0,44740.0,45327.0,45914.0],"IP_T":[3473.0,3473.0,3473.0,3473.0,3473.0,3579.0,3579.0,3579.0,3579.0,3579.0,4144.0,4144.0,4144.0,4144.0,4144.0,4564.0,4564.0,4564.0,4564.0,4564.0,5112.0,5659.0,5797.0,6307.0,6819.0,7329.0,10609.0,10860.0,11110.0,11360.0,11611.0,11861.0,12112.0,12362.0,12362.0,12592.0,12770.0,12948.0,13124.0,13302.0,13338.0,13512.0,13688.0,13864.0,14039.0,14214.0,14391.0,14428.0,14602.0,14777.0,14951.0,15124.0,15297.0,15472.0,15645.0,15727.0]},"cats":[["おもちゃ・ホビー（手数料12.70％）",0.127],["コレクタブル（手数料12.70％）",0.127],["トレーディングカード（CCG・非スポーツ）（手数料12.35％）",0.1235],["スポーツカード（手数料12.35％）",0.1235],["スポーツ記念品・ファングッズ（手数料12.70％）",0.127],["カメラ・写真（本体・レンズ等）（手数料9.35％）",0.0935],["カメラアクセサリー・三脚・部品（手数料12.70％）",0.127],["家電（本体）（手数料9.35％）",0.0935],["家電アクセサリー（手数料12.70％）",0.127],["ゲーム機本体（手数料7.35％）",0.0735],["ゲームソフト・周辺機器（手数料12.70％）",0.127],["PC・タブレット・ネットワーク（手数料9.35％）",0.0935],["PC本体・パーツ・モニター（手数料7.35％）",0.0735],["PC周辺機器・アクセサリー（手数料12.70％）",0.127],["携帯電話（本体）（手数料9.35％）",0.0935],["携帯アクセサリー（手数料12.70％）",0.127],["腕時計・時計パーツ（手数料12.50％）",0.125],["ジュエリー（手数料13.00％）",0.13],["ファッション（衣類・靴・小物）（手数料12.70％）",0.127],["レディースバッグ（手数料13.00％）",0.13],["スニーカー（$150未満）（手数料12.70％）",0.127],["楽器・機材（手数料10.35％）",0.1035],["ギター・ベース（手数料6.70％）",0.067],["DJ・PA機器（手数料9.35％）",0.0935],["本・雑誌（手数料15.30％）",0.153],["映画・TV（DVD等）（手数料15.30％）",0.153],["音楽（CD等）（手数料15.30％）",0.153],["レコード（手数料12.70％）",0.127],["コイン・紙幣（手数料9.00％）",0.09],["切手（手数料9.70％）",0.097],["アンティーク（手数料12.70％）",0.127],["アート（手数料12.70％）",0.127],["手芸・クラフト（手数料12.70％）",0.127],["ベビー用品（手数料12.70％）",0.127],["ビジネス・産業（手数料12.70％）",0.127],["ドール・ぬいぐるみ（手数料12.70％）",0.127],["ホーム・キッチン・ガーデン（手数料12.70％）",0.127],["ヘルス・ビューティー（手数料12.70％）",0.127],["スポーツ用品（手数料12.70％）",0.127],["陶器・ガラス（手数料12.70％）",0.127],["eBay Motors パーツ（手数料11.50％）",0.115],["その他すべて（手数料12.70％）",0.127],["手入力（右の率を編集）（手数料12.70％）",0.127]],"packs":[["手入力"],["A",20.0,15.0,6.5],["B",21.8,16.0,8.2],["C",24.6,19.1,16.0],["D",36.0,21.0,14.5],["E",32.6,26.6,19.2],["F",33.6,30.6,13.2],["G"],["カメラA",20.0,15.0,6.5],["カメラ B 0.5（電池あり）",21.8,16.0,8.2],["カメラ C 1.0（電池あり）",22.1,16.1,16.0],["カメラ B 0.5（電池なし）",21.8,16.0,8.2],["カメラ C 1.0（電池なし）",22.1,16.1,16.0]],"wt":[[30.0,45.0],[40.0,75.0],[50.0,120.0],[60.0,160.0],[70.0,220.0],[80.0,290.0],[90.0,360.0],[100.0,440.0],[110.0,530.0],[120.0,630.0],[130.0,740.0],[140.0,850.0],[150.0,980.0],[160.0,1110.0],[170.0,1250.0],[180.0,1400.0],[190.0,1560.0],[200.0,1720.0]],"settings":{"tax":{"US":0.075,"CA":0.13,"AU":0.1,"AS":0.1,"UK":0.2},"duty":0.125,"dutyFee":0.021,"customsYen":245.0,"pay":0.0135,"fixed":0.4,"jt":0.1,"adRate":0.03,"volEco":8000.0,"volExp":5000.0,"refund":0.08,"buffer":0.2},"fuel":{"eco":0.13582872928176795,"fdx":0.4596947674418605,"dhl":0.3435471854304636,"ups":0.48},"fxNote":158.7,"fxDefault":158.0,"builtAt":"2026-12-16T14:40+09:00"};
+let D = { W: EMBEDDED.W, R: EMBEDDED.R, cats: EMBEDDED.cats };
+let PACKS = EMBEDDED.packs, WT = EMBEDDED.wt;
+let FXNOTE = EMBEDDED.fxNote, FXDEF = EMBEDDED.fxDefault || 158;
+const DEF = Object.assign({}, EMBEDDED.settings, { fuel: EMBEDDED.fuel });
+const SETDEF = [["tax.US","米国 売上税率",100,"%"],["tax.CA","カナダ 売上税率",100,"%"],["tax.AU","豪州 売上税率",100,"%"],["tax.AS","アジア・全世界 売上税率",100,"%"],["tax.UK","英国 売上税率",100,"%"],["duty","米国 関税率",100,"%"],["dutyFee","関税の立替手数料率",100,"%"],["customsYen","関税の通関手数料",1,"円"],["pay","海外決済手数料",100,"%"],["fixed","注文ごとの固定手数料",1,"$"],["jt","eBay手数料にかかる消費税",100,"%"],["adRate","広告料率",100,"%"],["refund","消費税還付率（仕入価格に対して）",100,"%"],["buffer","梱包材の重さの上乗せ",100,"%"],["fuel.eco","燃油 Economy",100,"%"],["fuel.fdx","燃油 FedEx",100,"%"],["fuel.dhl","燃油 DHL（割引後）",100,"%"],["fuel.ups","燃油 UPS",100,"%"],["volEco","容積重量の割る数 Economy",1,""],["volExp","容積重量の割る数 FedEx・DHL・UPS",1,""]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(DEF);
+let MODE = "fwd"; /* fwd: 粗利率→売価 / rev: 売価→粗利 */
+const $ = id => document.getElementById(id);
+const getp = (o,p) => p.split('.').reduce((a,k) => a[k], o);
+const setp = (o,p,v) => { const a = p.split('.'); const l = a.pop(); a.reduce((x,k) => x[k], o)[l] = v; };
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const usd = v => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v*100)/100).toFixed(2);
+const jpy = v => (v < 0 ? "-¥" : "¥") + Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const pct = v => (Math.round(v*1000)/10).toFixed(1) + "%";
+const ceil2 = x => Math.ceil(+(x*100).toFixed(7))/100;
+const ru3 = x => Math.ceil(+(x*1000).toFixed(6))/1000;
+const kgTxt = x => String(Math.round(x*100)/100);
+
+function look(key,w){ const c = D.R[key]; if(!c) return null; const i = D.W.findIndex(v => v >= w - 1e-9); if(i < 0) return null; const v = c[i]; return v == null ? null : v; }
+function fedex(zone,w){ const a = look("FDX_"+zone,w); if(a == null) return null; const b = look("IP_"+zone,w); const m = b == null ? a : Math.min(a,b); return { rate:m, svc:(b != null && b < a) ? "IP" : "FICP" }; }
+function packKg(s){ const n = WT.length; let g;
+  if(s <= 0) g = 0; else if(s <= WT[0][0]) g = s/WT[0][0]*WT[0][1];
+  else if(s >= WT[n-1][0]) g = WT[n-1][1] + (s-WT[n-1][0])*(WT[n-1][1]-WT[n-2][1])/(WT[n-1][0]-WT[n-2][0]);
+  else { let k = 0; while(k+1 < n && WT[k+1][0] <= s) k++; g = WT[k][1] + (WT[k+1][1]-WT[k][1])*(s-WT[k][0])/(WT[k+1][0]-WT[k][0]); }
+  return Math.round(g*(1+S.buffer))/1000; }
+
+function calc(I){
+  const fx = I.fx > 0 ? I.fx : 158, b = I.yen/fx;
+  const tz = I.rf ? I.yen*S.refund/fx : 0, u = I.ad ? 1 : 0;
+  const x = I.rate, dims = [I.l,I.w,I.h], sum = dims[0]+dims[1]+dims[2];
+  const pk = packKg(sum), M = I.wt + pk, vol = d => dims[0]*dims[1]*dims[2]/d;
+  const wEco = Math.max(vol(S.volEco), M), wExp = Math.max(vol(S.volExp), M);
+  const noEco = I.bat || I.pack.indexOf("電池あり") >= 0;
+  const srt = [...dims].sort((a,c) => c-a);
+  const airOK = M <= 2 && sum <= 90 && srt[0] <= 60 && srt[0] >= 14.8 && srt[1] >= 10.5;
+  const epk = (new Date() >= new Date(2027,1,1)) ? "EPK_2027" : "EPK";
+  const kk = S.customsYen/fx;
+  const aaOf = t => (1+t)*((1+S.jt)*(x+S.pay) + S.adRate*(1+S.jt)*u);
+  const fixedT = S.fixed*(1+S.jt);
+  const mk = (name,F) => ({ name, F });
+  const eco = (key,w) => { if(noEco) return null; const r = look(key,ru3(w)); return r == null ? null : r*(1+S.fuel.eco)/fx; };
+  const air = () => { if(!airOK) return null; const r = look(epk,ru3(M)); return r == null ? null : r/fx; };
+  const fdx = (z,w) => { const r = fedex(z,ru3(w)); return r ? { F:r.rate*(1+S.fuel.fdx)/fx, svc:r.svc } : null; };
+  const dhl = (k,w) => { const r = look(k,ru3(w)); return r == null ? null : r*(1+S.fuel.dhl)/fx; };
+  const ups = w => { const r = look("UPS_AU",ru3(w)); return r == null ? null : r*(1+S.fuel.ups)/fx; };
+  const groups = [];
+  /* 米国 */
+  const us = []; let f;
+  f = eco("ECO_US",wEco); us.push(mk("eBay SpeedPAK Economy", f));
+  let fd = fdx("F",wExp); us.push(mk("FedEx " + (fd ? fd.svc : "FICP"), fd ? fd.F : null));
+  f = dhl("DHL_10",wExp); us.push(mk("DHL", f));
+  const aaUS = aaOf(S.tax.US);
+  let p;
+  if(I.mode === "rev"){
+    p = I.price > 0 ? I.price : 0;
+  } else {
+    const m = I.mg, w = aaUS + m*(1-aaUS);
+    const cand = us.filter(r => r.F != null).map(r => ceil2((fixedT*(1-m) + b - tz + w*(r.F+kk)) / (1 - (1+S.duty*(1+S.dutyFee))*w)));
+    p = cand.length ? Math.min(...cand) : 0;
+  }
+  const G = p*S.duty*(1+S.dutyFee) + kk;
+  us.forEach(r => { if(r.F != null) r.H = r.F + G; });
+  const vOf = h => (p+h)*(1-aaUS) - fixedT - b - h + tz;
+  const hs = us.filter(r => r.H != null).map(r => vOf(r.H));
+  const S2 = hs.length ? Math.max(...hs) : 0;
+  const fin = (r,t) => {
+    if(r.F == null){ r.E = null; return r; }
+    const cost = r.H != null ? r.H : r.F, aa = aaOf(t);
+    r.E = Math.max(0, (S2 + fixedT + b + cost - tz)/(1-aa) - p);
+    const N = (p+r.E)*t, O = u ? (p+r.E+N)*S.adRate*(1+S.jt) : 0;
+    const fees = ((p+r.E+N)*(x+S.pay) + S.fixed)*(1+S.jt);
+    const P = p + r.E - O - fees; r.cost = cost; r.net = P; r.margin = P ? (P - b - cost + tz)/P : 0; return r; };
+  us.forEach(r => fin(r, S.tax.US));
+  groups.push({ flag:"🇺🇸", name:"米国", rows:us });
+  const mkc = (flag,nm,t,list) => { list.forEach(r => fin(r,t)); groups.push({ flag, name:nm, rows:list }); };
+  f = fdx("F",wExp);
+  mkc("🇨🇦","カナダ",S.tax.CA,[mk("国際エアパケット",air()), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_5",wExp))]);
+  f = fdx("U",wExp);
+  mkc("🇦🇺","オーストラリア",S.tax.AU,[mk("国際エアパケット",air()), mk("eBay SpeedPAK Economy", eco("ECO_AU",wEco)), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_11",wExp)), mk("UPS", ups(wExp))]);
+  f = fdx("M",wExp);
+  mkc("🇬🇧","イギリス",S.tax.UK,[mk("国際エアパケット",air()), mk("eBay SpeedPAK Economy", eco("ECO_GB",wEco)), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_6",wExp))]);
+  const wide = (zones,names) => { const wk = ru3(wExp); const a = zones.map(z => look("FDX_"+z,wk)); if(a.some(v => v == null)) return null;
+    const bb = zones.map(z => { const v = look("IP_"+z,wk); return v == null ? 9e9 : v; }); const v = a.map((q,i) => Math.min(q,bb[i]));
+    const mx = Math.max(...v), i = v.indexOf(mx);
+    return { F:mx*(1+S.fuel.fdx)/fx, label:"FedEx " + (bb[i] < a[i] ? "IP" : "FICP") + "（" + names[i] + "基準）" }; };
+  const as = wide(["V","X","Z","Y"],["香港","台湾","韓国","シンガポール"]);
+  mkc("🌏","アジア",S.tax.AS,[mk(as ? as.label : "FedEx", as ? as.F : null)]);
+  const wd = wide(["F","M","U","H","V","X","Z","Y"],["カナダ・メキシコ","英国","豪州・NZ","欧州1","香港","台湾","韓国","シンガポール"]);
+  mkc("🌐","全世界",S.tax.AS,[mk(wd ? wd.label : "FedEx", wd ? wd.F : null)]);
+  /* 基準行（米国で一番安い配送方法）の手取りと粗利率 */
+  const base = us.filter(r => r.E != null).sort((a,c) => a.E - c.E)[0];
+  const net = base ? base.net : 0;
+  const margin = net ? S2/net : 0;
+  return { b, fx, p, S2, net, margin, groups, M, pk, sum, airOK, noEco, tz, G };
+}
+
+function readInputs(){
+  const c = D.cats[+$("cat").value] || D.cats[0];
+  return { mode:MODE, yen:num($("yen").value), rate:c[1], pack:(PACKS[+$("pack").value] || [""])[0],
+    l:num($("dl").value), w:num($("dw").value), h:num($("dh").value), wt:num($("wt").value),
+    bat:$("bat").checked, mg:+$("mg").value, price:num($("price").value), fx:num($("fx").value),
+    ad:$("ad").checked, rf:$("rf").checked };
+}
+
+let lastR = null;
+function render(){
+  const I = readInputs(), R = calc(I); lastR = R;
+  const rev = MODE === "rev";
+  document.body.classList.toggle("rev", rev);
+  $("modeFwd").classList.toggle("on", !rev); $("modeRev").classList.toggle("on", rev);
+  $("modeFwd").setAttribute("aria-selected", String(!rev)); $("modeRev").setAttribute("aria-selected", String(rev));
+  $("mgRow").style.display = rev ? "none" : "";
+  $("priceRow").style.display = rev ? "" : "none";
+  if(rev){
+    $("labL").textContent = "粗利（全配送方法で共通）";
+    $("bigL").textContent = usd(R.S2); $("bigL").classList.toggle("neg", R.S2 < 0);
+    $("subL").textContent = jpy(R.S2*R.fx);
+    $("labR").textContent = "粗利率（手取りに対して）";
+    $("bigR").textContent = pct(R.margin); $("bigR").classList.toggle("neg", R.margin < 0);
+    $("subR").textContent = "手取り " + usd(R.net);
+    $("hint").textContent = I.price <= 0 ? "設定売価を入れると、粗利と送料が出ます。" : (I.yen <= 0 ? "仕入価格も入れると粗利が出ます。" : "");
+  } else {
+    $("labL").textContent = "推奨売価";
+    $("bigL").textContent = usd(R.p); $("bigL").classList.remove("neg");
+    $("subL").textContent = jpy(R.p*R.fx);
+    $("labR").textContent = "粗利（全配送方法で共通）";
+    $("bigR").textContent = usd(R.S2); $("bigR").classList.toggle("neg", R.S2 < 0);
+    $("subR").textContent = jpy(R.S2*R.fx);
+    $("hint").textContent = I.yen <= 0 ? "仕入価格を入れると、売価と送料が出ます。" : "";
+  }
+  $("wnote").textContent = (I.wt > 0 || R.sum > 0) ? "合計 " + kgTxt(R.M) + "kg（梱包材 " + kgTxt(R.pk) + "kg）" : "サイズを入れると梱包材の重さを自動で足します。";
+  $("adn").textContent = "広告料率 " + pct(S.adRate) + "を手数料に足します";
+  $("rfn").textContent = "仕入価格の " + pct(S.refund) + "を粗利に足します";
+  $("fxn").textContent = FXNOTE ? "直近3ヶ月の平均レートの目安：¥" + FXNOTE + "（シート参照時点）" : "";
+  const rows = [
+    ["仕入価格", usd(R.b) + "（" + jpy(I.yen) + "）", false],
+    ["eBay手数料率（カテゴリー）", pct(I.rate), false],
+    ["請求する重さ", kgTxt(R.M) + "kg（容積重量と重い方で料金表を引きます）", false],
+    [rev ? "設定売価" : "推奨売価", usd(R.p) + "（" + jpy(R.p*R.fx) + "）", false],
+    ["粗利", usd(R.S2) + "（" + jpy(R.S2*R.fx) + "）", R.S2 < 0],
+    ["粗利率（手取りに対して）", pct(R.margin) + "（手取り " + usd(R.net) + "）", R.margin < 0]
+  ];
+  $("res").innerHTML = rows.map(r => '<div class="sum"><span>' + r[0] + '</span><b' + (r[2] ? ' class="neg"' : '') + '>' + r[1] + '</b></div>').join("");
+  let h = "";
+  for(const g of R.groups){
+    h += '<div class="area"><span aria-hidden="true">' + g.flag + '</span>' + esc(g.name) + '</div>';
+    const nums = g.rows.filter(r => r.E != null).map(r => r.E), best = nums.length ? Math.min(...nums) : null;
+    for(const r of g.rows){
+      if(r.E == null){ h += '<div class="ship na"><div class="n"><div class="nm">' + esc(r.name) + '</div></div><div class="p">対象外</div></div>'; continue; }
+      h += '<div class="ship' + (r.E === best ? " best" : "") + '"><div class="n"><div class="nm">' + esc(r.name) + '</div><div class="dt">実費 ' + usd(r.cost) + " ／ 粗利率 " + pct(r.margin) + '</div></div><div class="p">' + usd(r.E) + '</div></div>';
+    }
+  }
+  $("ships").innerHTML = h;
+  $("shipsNote").textContent = rev
+    ? "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。米国で一番安い配送方法は請求送料＝実費、その他は同じ粗利になるよう逆算しています。小さい数字は実際に払う送料（米国は関税込み）と、その送料での粗利率です。"
+    : "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。どの配送方法でも、上の粗利になるように逆算しています。小さい数字は実際に払う送料（米国は関税込み）と、その送料での粗利率です。";
+  save();
+}
+
+function setMode(m){
+  if(m === MODE) return;
+  if(m === "rev" && lastR && lastR.p > 0) $("price").value = (Math.round(lastR.p*100)/100).toFixed(2);
+  if(m === "fwd" && lastR && isFinite(lastR.margin)){
+    const pc = Math.min(30, Math.max(1, Math.round(lastR.margin*100)));
+    $("mg").value = String(pc/100);
+  }
+  MODE = m;
+  render();
+}
+
+function fillSelects(){
+  const cn = D.cats[+$("cat").value], pn0 = PACKS[+$("pack").value];
+  const ci = cn ? D.cats.findIndex(c => c[0] === cn[0]) : -1, pi = pn0 ? PACKS.findIndex(p => p[0] === pn0[0]) : -1;
+  $("cat").innerHTML = D.cats.map((c,i) => '<option value="' + i + '">' + esc(c[0]) + '</option>').join("");
+  $("pack").innerHTML = PACKS.map((p,i) => '<option value="' + i + '">' + esc(p[0]) + '</option>').join("");
+  $("cat").value = ci >= 0 ? ci : 0; $("pack").value = pi >= 0 ? pi : 0;
+  if($("mg").options.length) return;
+  let o = ""; for(let i = 1; i <= 30; i++) o += '<option value="' + (i/100) + '"' + (i === 15 ? " selected" : "") + '>' + i + "%</option>";
+  $("mg").innerHTML = o;
+}
+function buildSettings(){
+  $("set").innerHTML = SETDEF.map((d,i) => '<label><span>' + d[1] + '</span><input type="number" inputmode="decimal" step="any" data-i="' + i + '" value="' + (Math.round(getp(S,d[0])*d[2]*1e4)/1e4) + '">' + (d[3] ? '<em style="font-style:normal;color:var(--mute);width:18px">' + d[3] + '</em>' : '<em style="width:18px"></em>') + '</label>').join("");
+  $("set").querySelectorAll("input").forEach(el => el.addEventListener("input", () => { const d = SETDEF[+el.dataset.i]; const v = parseFloat(el.value); if(isFinite(v)){ setp(S, d[0], v/d[2]); render(); } }));
+}
+const KEY = "rieki-calc-v2";
+function save(){ try{ const o = { mode:MODE, yen:$("yen").value, cat:$("cat").value, pack:$("pack").value, dl:$("dl").value, dw:$("dw").value, dh:$("dh").value, wt:$("wt").value, bat:$("bat").checked, mg:$("mg").value, price:$("price").value, fx:$("fx").value, ad:$("ad").checked, rf:$("rf").checked }; localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+function load(){ try{ const o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("rieki-calc-v1") || "null"); if(!o) return;
+  ["yen","cat","pack","dl","dw","dh","wt","mg","price","fx"].forEach(k => { if(o[k] != null && $(k)) $(k).value = o[k]; });
+  $("bat").checked = !!o.bat; $("ad").checked = !!o.ad; $("rf").checked = !!o.rf;
+  if(o.mode === "rev" || o.mode === "fwd") MODE = o.mode;
+}catch(e){} }
+
+/* ---- シート同期（既存の Apps Script 経由。鍵はURLで受け取り、ページ内には書かない） ---- */
+const EXEC = "https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec";
+const SKEY = "rieki-sync-v2", KKEY = "rieki-key";
+function pageKey(){
+  const q = new URLSearchParams(location.search).get("key") ||
+            new URLSearchParams(location.hash.replace(/^#/, "")).get("key") || "";
+  if(q){ try{ localStorage.setItem(KKEY, q); }catch(e){} return q; }
+  try{ return localStorage.getItem(KKEY) || ""; }catch(e){ return ""; }
+}
+function setSync(cls,msg){ const e = $("sync"); e.className = "sync" + (cls ? " " + cls : ""); $("syncTx").textContent = msg; }
+const hhmm = () => new Date().toLocaleTimeString("ja-JP", { hour:"2-digit", minute:"2-digit" });
+function applyData(d){
+  if(!d || !d.categories || !d.rates) throw new Error("データ形式");
+  D = { W:d.weights, R:d.rates,
+        cats:d.categories.map(c => [c[0] + "（手数料" + (c[1]*100).toFixed(2) + "％）", c[1]]) };
+  PACKS = d.boxes.map(bx => bx[1] == null ? [bx[0]] : [bx[0], bx[1], bx[2], bx[3]]);
+  if(!PACKS.some(p => p[0] === "G")){
+    const fi = PACKS.findIndex(p => p[0] === "F");
+    PACKS.splice(fi >= 0 ? fi+1 : PACKS.length, 0, ["G"]);
+  }
+  WT = d.packWeight;
+  const st = d.settings;
+  S = { tax:{ US:st.taxUS, CA:st.taxCA, AU:st.taxAU, AS:st.taxWorld, UK:st.taxUK },
+        duty:st.dutyRate, dutyFee:st.dutyFeeRate, customsYen:st.customsFeeYen, pay:st.intlFee,
+        fixed:st.fixedFee, jt:st.jct, adRate:st.adRate, volEco:st.divEco, volExp:st.divExp,
+        refund:st.refundRate, buffer:d.cushion,
+        fuel:{ eco:d.fuel.eco, fdx:d.fuel.fedex, dhl:d.fuel.dhl, ups:d.fuel.ups } };
+  if(d.fxAvg) FXNOTE = d.fxAvg;
+  if(d.fxDefault) FXDEF = d.fxDefault;
+}
+function saveSync(){ try{ localStorage.setItem(SKEY, JSON.stringify({ t:Date.now(), D, PACKS, WT, S, FXNOTE, FXDEF })); }catch(e){} }
+function loadSync(){ try{ const o = JSON.parse(localStorage.getItem(SKEY) || "null"); if(!o) return false;
+  D = o.D; PACKS = o.PACKS; WT = o.WT;
+  S = Object.assign(clone(DEF), o.S); S.tax = Object.assign({}, DEF.tax, o.S.tax); S.fuel = Object.assign({}, DEF.fuel, o.S.fuel);
+  FXNOTE = o.FXNOTE || FXNOTE; FXDEF = o.FXDEF || FXDEF;
+  setSync("", "前回のシート同期の値で計算しています（" + new Date(o.t).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }) + "）");
+  return true; }catch(e){ return false; } }
+let syncing = false;
+async function doSync(){
+  if(syncing) return;
+  const key = pageKey();
+  if(!key){ setSync("bad", "鍵付きのURLで開くとシートと同期できます。今は保存済みの値で計算しています。"); return; }
+  syncing = true; $("syncBtn").disabled = true;
+  setSync("", "シートと同期しています…");
+  try{
+    const res = await fetch(EXEC + "?file=pricing&key=" + encodeURIComponent(key));
+    const d = await res.json();
+    if(!d || !d.ok || !d.data) throw new Error("応答");
+    applyData(d.data);
+    fillSelects(); buildSettings(); saveSync(); render();
+    setSync("ok", "✓ シートと同期しました（" + hhmm() + "）");
+  }catch(e){
+    setSync("bad", "シートを読めませんでした。保存済みの値で計算しています。");
+  }finally{ syncing = false; $("syncBtn").disabled = false; }
+}
+
+fillSelects(); $("fx").value = FXDEF;
+load();
+loadSync();
+fillSelects();
+buildSettings();
+$("dataNote").textContent = "料金表・手数料・カテゴリー・梱包サイズ・燃油は利益計算シートから読み込みます（埋め込み初期値：" + EMBEDDED.builtAt.slice(0,10) + "時点）。ここで直した値は、次に同期するとシートの値に戻ります。計算式の中身（手数料や関税の式）はこのページ側で持っています。";
+["yen","cat","dl","dw","dh","wt","bat","mg","price","fx","ad","rf"].forEach(id => { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+$("pack").addEventListener("change", () => { const p = PACKS[+$("pack").value]; $("dl").value = p[1] != null ? p[1] : ""; $("dw").value = p[2] != null ? p[2] : ""; $("dh").value = p[3] != null ? p[3] : ""; render(); });
+$("modeFwd").addEventListener("click", () => setMode("fwd"));
+$("modeRev").addEventListener("click", () => setMode("rev"));
+$("syncBtn").addEventListener("click", doSync);
+$("reset").addEventListener("click", () => { S = clone(DEF); buildSettings(); render(); });
+render();
+doSync();
+</script>
+</body>
+</html>
