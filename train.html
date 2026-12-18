@@ -169,11 +169,28 @@ function lineButtonHtml(train) {
     + '💬 万里子に帰宅連絡（' + esc(text) + '）</button>';
 }
 
+function sentKey(text) {
+  var d = new Date();
+  return 'homeSent_' + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate() + '_' + text;
+}
 function sendHomeContact(btn, url, text) {
   if (btn.classList.contains('sent')) return;
   btn.classList.add('sent');
   btn.textContent = '✓ 送信済み（' + text + '）';
+  try { localStorage.setItem(sentKey(text), '1'); } catch (e) {}
   location.href = url;
+}
+function restoreSent() {
+  document.querySelectorAll('.line-btn').forEach(function(btn) {
+    var m = btn.textContent.match(/（(.+ごろ帰ります)）/);
+    if (!m) return;
+    try {
+      if (localStorage.getItem(sentKey(m[1]))) {
+        btn.classList.add('sent');
+        btn.textContent = '✓ 送信済み（' + m[1] + '）';
+      }
+    } catch (e) {}
+  });
 }
 
 function isExpressLeg(leg) {
@@ -455,6 +472,7 @@ checkTimetable();
         section.appendChild(block);
       });
     });
+    restoreSent();
     if(target && !window.__scrolled){window.__scrolled=1;window.scrollTo(0,target.getBoundingClientRect().top+window.scrollY-150);}
   }
   renderAll(null);
