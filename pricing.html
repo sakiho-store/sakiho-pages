@@ -170,7 +170,7 @@ let D = { W: EMBEDDED.W, R: EMBEDDED.R, cats: EMBEDDED.cats, svc: EMBEDDED.svc |
 let PACKS = EMBEDDED.packs, WT = EMBEDDED.wt;
 let FXNOTE = EMBEDDED.fxNote, FXDEF = EMBEDDED.fxDefault || 158;
 const DEF = Object.assign({}, EMBEDDED.settings, { fuel: EMBEDDED.fuel });
-const SETDEF = [["tax.US","米国 売上税率",100,"%"],["tax.CA","カナダ 売上税率",100,"%"],["tax.AU","豪州 売上税率",100,"%"],["tax.AS","アジア・全世界 売上税率",100,"%"],["tax.UK","英国 売上税率",100,"%"],["duty","米国 関税率",100,"%"],["dutyFee","関税の立替手数料率",100,"%"],["customsYen","関税の通関手数料",1,"円"],["pay","海外決済手数料",100,"%"],["fixed","注文ごとの固定手数料",1,"$"],["jt","eBay手数料にかかる消費税",100,"%"],["adRate","広告料率",100,"%"],["refund","消費税還付率（仕入価格に対して）",100,"%"],["buffer","梱包材の重さの上乗せ",100,"%"],["fuel.eco","燃油 Economy",100,"%"],["fuel.fdx","燃油 FedEx",100,"%"],["fuel.dhl","燃油 DHL（割引後）",100,"%"],["fuel.ups","燃油 UPS",100,"%"],["volEco","容積重量の割る数 Economy",1,""],["volExp","容積重量の割る数 FedEx・DHL・UPS・ELOGI",1,""]];
+const SETDEF = [["tax.US","米国 売上税率",100,"%"],["tax.CA","カナダ 売上税率",100,"%"],["tax.AU","豪州 売上税率",100,"%"],["tax.AS","アジア・全世界 売上税率",100,"%"],["tax.UK","英国 売上税率",100,"%"],["duty","米国 関税率",100,"%"],["dutyFee","関税の立替手数料率",100,"%"],["customsYen","関税の通関手数料",1,"円"],["pay","海外決済手数料",100,"%"],["fixed","注文ごとの固定手数料",1,"$"],["jt","eBay手数料にかかる消費税",100,"%"],["adRate","広告料率",100,"%"],["refund","消費税還付率（仕入価格に対して）",100,"%"],["buffer","梱包材の重さの上乗せ",100,"%"],["fuel.eco","燃油 Economy",100,"%"],["fuel.fdx","燃油 FedEx",100,"%"],["fuel.dhl","燃油 DHL（割引後）",100,"%"],["fuel.ups","燃油 UPS",100,"%"],["volEco","容積重量の割る数 Economy",1,""],["volExp","容積重量の割る数 FedEx・DHL・UPS・elogi",1,""]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 let S = clone(DEF);
@@ -213,7 +213,7 @@ function calc(I){
   const fdx = (z,w) => { const r = fedex(z,ru3(w)); return r ? { F:r.rate*(1+S.fuel.fdx)/fx, svc:r.svc } : null; };
   const dhl = (k,w) => { const r = look(k,ru3(w)); return r == null ? null : r*(1+S.fuel.dhl)/fx; };
   const ups = w => { const r = look("UPS_AU",ru3(w)); return r == null ? null : r*(1+S.fuel.ups)/fx; };
-  const elogi = (k,w) => { const r = look(k,ru3(w)); return r == null ? null : r/fx; }; /* ELOGIは燃油込み実額 */
+  const elogi = (k,w) => { const r = look(k,ru3(w)); return r == null ? null : r/fx; }; /* elogiは燃油込み実額 */
   const elogiSvc = (k,w) => { const c = D.svc && D.svc[k]; if(!c) return k === "ELG_AU" ? "UPS" : "";
     const i = D.W.findIndex(v => v >= ru3(w) - 1e-9); return i < 0 ? "" : (c[i] || ""); }; /* 最安サービス名 */
   const groups = [];
@@ -222,7 +222,7 @@ function calc(I){
   f = eco("ECO_US",wEco); us.push(mk("SpeedPAK Economy", f));
   let fd = fdx("F",wExp); us.push(mk("SpeedPAK FedEx " + (fd ? fd.svc : "FICP"), fd ? fd.F : null));
   f = dhl("DHL_10",wExp); us.push(mk("SpeedPAK DHL", f));
-  us.push(mk("ELOGI（" + elogiSvc("ELG_US",wExp) + "）", elogi("ELG_US",wExp))); /* 米ELOGIも関税を足す（DDPで関税はFedExアカウントへ直接請求） */
+  us.push(mk("elogi（" + elogiSvc("ELG_US",wExp) + "）", elogi("ELG_US",wExp))); /* 米elogiも関税を足す（DDPで関税はFedExアカウントへ直接請求） */
   const aaUS = aaOf(S.tax.US);
   let p;
   if(I.mode === "rev"){
@@ -250,7 +250,7 @@ function calc(I){
   f = fdx("F",wExp);
   mkc("🇨🇦","カナダ",S.tax.CA,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_5",wExp))]);
   f = fdx("U",wExp);
-  mkc("🇦🇺","オーストラリア",S.tax.AU,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK Economy", eco("ECO_AU",wEco)), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_11",wExp)), mk("SpeedPAK UPS", ups(wExp)), mk("ELOGI（" + elogiSvc("ELG_AU",wExp) + "）", elogi("ELG_AU",wExp))]);
+  mkc("🇦🇺","オーストラリア",S.tax.AU,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK Economy", eco("ECO_AU",wEco)), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_11",wExp)), mk("SpeedPAK UPS", ups(wExp)), mk("elogi（" + elogiSvc("ELG_AU",wExp) + "）", elogi("ELG_AU",wExp))]);
   f = fdx("M",wExp);
   mkc("🇬🇧","イギリス",S.tax.UK,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK Economy", eco("ECO_GB",wEco)), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_6",wExp))]);
   const wide = (zones,names) => { const wk = ru3(wExp); const a = zones.map(z => look("FDX_"+z,wk)); if(a.some(v => v == null)) return null;
@@ -326,8 +326,8 @@ function render(){
   }
   $("ships").innerHTML = h;
   $("shipsNote").textContent = rev
-    ? "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。米国で一番安い配送方法は請求送料＝実費、その他は同じ粗利になるよう逆算しています。小さい数字は実際に払う送料（米国は関税込み。米ELOGIの関税はFedExアカウントへ直接請求）と、その送料での粗利率です。"
-    : "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。どの配送方法でも、上の粗利になるように逆算しています。小さい数字は実際に払う送料（米国は関税込み。米ELOGIの関税はFedExアカウントへ直接請求）と、その送料での粗利率です。";
+    ? "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。米国で一番安い配送方法は請求送料＝実費、その他は同じ粗利になるよう逆算しています。小さい数字は実際に払う送料（米国は関税込み。米elogiの関税はFedExアカウントへ直接請求）と、その送料での粗利率です。"
+    : "追加送料は、eBayの配送ポリシーで国ごとに設定する送料です。どの配送方法でも、上の粗利になるように逆算しています。小さい数字は実際に払う送料（米国は関税込み。米elogiの関税はFedExアカウントへ直接請求）と、その送料での粗利率です。";
   save();
 }
 
