@@ -180,7 +180,7 @@
               : '<div class="profit' + (item.profitYen < 0 ? ' minus' : '') + '">' +
                 (item.profitYen < 0 ? '-' : '+') + yen(item.profitYen) + '</div>';
             var stock = (typeof item.stock === 'number' && isFinite(item.stock) && item.stock >= 0)
-              ? '<div class="stock">販売後の在庫：' + item.stock +
+              ? '<div class="stock">現在の在庫：' + item.stock +
                 (item.stock === 0 ? '（売り切れ）' : '') + '</div>'
               : '';
             var inner = img +
