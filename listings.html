@@ -47,6 +47,10 @@ function card(it){
  var meta=[it.sku,it.price?'$'+it.price:'','日本時間 '+fmt(it.startTime,'Asia/Tokyo'),'eBay時間 '+fmt(it.startTime,'America/Los_Angeles')].filter(Boolean).join(' ・ ');
  if(it.relist)meta+=' ・ <span class="note">再出品のため件数に含めていません</span>';
  if(it.cancelled)meta+=' ・ <span class="note">同日取消のため件数に含めていません</span>';
+ var stats=[];
+ if(it.viewCount!==null&&it.viewCount!==undefined)stats.push('👁 '+it.viewCount);
+ if(it.watchCount!==null&&it.watchCount!==undefined)stats.push('♡ '+it.watchCount);
+ if(stats.length)meta+=' ・ '+stats.join('　');
  return '<div class="card'+((it.relist||it.cancelled)?' relist':'')+'"><a class="row" href="'+esc(it.url)+'">'
   +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="" loading="lazy">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F6D9C4;flex:none"></div>')
   +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
