@@ -219,9 +219,9 @@ function calc(I){
   const groups = [];
   /* 米国 */
   const us = []; let f;
-  f = eco("ECO_US",wEco); us.push(mk("eBay SpeedPAK Economy", f));
-  let fd = fdx("F",wExp); us.push(mk("FedEx " + (fd ? fd.svc : "FICP"), fd ? fd.F : null));
-  f = dhl("DHL_10",wExp); us.push(mk("DHL", f));
+  f = eco("ECO_US",wEco); us.push(mk("SpeedPAK Economy", f));
+  let fd = fdx("F",wExp); us.push(mk("SpeedPAK FedEx " + (fd ? fd.svc : "FICP"), fd ? fd.F : null));
+  f = dhl("DHL_10",wExp); us.push(mk("SpeedPAK DHL", f));
   us.push(mk("ELOGI（" + elogiSvc("ELG_US",wExp) + "）", elogi("ELG_US",wExp))); /* 米ELOGIも関税を足す（DDPで関税はFedExアカウントへ直接請求） */
   const aaUS = aaOf(S.tax.US);
   let p;
@@ -248,19 +248,19 @@ function calc(I){
   groups.push({ flag:"🇺🇸", name:"米国", rows:us });
   const mkc = (flag,nm,t,list) => { list.forEach(r => fin(r,t)); groups.push({ flag, name:nm, rows:list }); };
   f = fdx("F",wExp);
-  mkc("🇨🇦","カナダ",S.tax.CA,[mk("国際エアパケット",air()), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_5",wExp))]);
+  mkc("🇨🇦","カナダ",S.tax.CA,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_5",wExp))]);
   f = fdx("U",wExp);
-  mkc("🇦🇺","オーストラリア",S.tax.AU,[mk("国際エアパケット",air()), mk("eBay SpeedPAK Economy", eco("ECO_AU",wEco)), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_11",wExp)), mk("UPS", ups(wExp)), mk("ELOGI（" + elogiSvc("ELG_AU",wExp) + "）", elogi("ELG_AU",wExp))]);
+  mkc("🇦🇺","オーストラリア",S.tax.AU,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK Economy", eco("ECO_AU",wEco)), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_11",wExp)), mk("SpeedPAK UPS", ups(wExp)), mk("ELOGI（" + elogiSvc("ELG_AU",wExp) + "）", elogi("ELG_AU",wExp))]);
   f = fdx("M",wExp);
-  mkc("🇬🇧","イギリス",S.tax.UK,[mk("国際エアパケット",air()), mk("eBay SpeedPAK Economy", eco("ECO_GB",wEco)), mk("FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("DHL", dhl("DHL_6",wExp))]);
+  mkc("🇬🇧","イギリス",S.tax.UK,[mk("エアパケット（日本郵便）",air()), mk("SpeedPAK Economy", eco("ECO_GB",wEco)), mk("SpeedPAK FedEx " + (f ? f.svc : "FICP"), f ? f.F : null), mk("SpeedPAK DHL", dhl("DHL_6",wExp))]);
   const wide = (zones,names) => { const wk = ru3(wExp); const a = zones.map(z => look("FDX_"+z,wk)); if(a.some(v => v == null)) return null;
     const bb = zones.map(z => { const v = look("IP_"+z,wk); return v == null ? 9e9 : v; }); const v = a.map((q,i) => Math.min(q,bb[i]));
     const mx = Math.max(...v), i = v.indexOf(mx);
-    return { F:mx*(1+S.fuel.fdx)/fx, label:"FedEx " + (bb[i] < a[i] ? "IP" : "FICP") + "（" + names[i] + "基準）" }; };
+    return { F:mx*(1+S.fuel.fdx)/fx, label:"SpeedPAK FedEx " + (bb[i] < a[i] ? "IP" : "FICP") + "（" + names[i] + "基準）" }; };
   const as = wide(["V","X","Z","Y"],["香港","台湾","韓国","シンガポール"]);
-  mkc("🌏","アジア",S.tax.AS,[mk(as ? as.label : "FedEx", as ? as.F : null)]);
+  mkc("🌏","アジア",S.tax.AS,[mk(as ? as.label : "SpeedPAK FedEx", as ? as.F : null)]);
   const wd = wide(["F","M","U","H","V","X","Z","Y"],["カナダ・メキシコ","英国","豪州・NZ","欧州1","香港","台湾","韓国","シンガポール"]);
-  mkc("🌐","全世界",S.tax.AS,[mk(wd ? wd.label : "FedEx", wd ? wd.F : null)]);
+  mkc("🌐","全世界",S.tax.AS,[mk(wd ? wd.label : "SpeedPAK FedEx", wd ? wd.F : null)]);
   /* 基準行（米国で一番安い配送方法）の手取りと粗利率 */
   const base = us.filter(r => r.E != null).sort((a,c) => a.E - c.E)[0];
   const net = base ? base.net : 0;
