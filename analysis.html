@@ -31,6 +31,8 @@ img.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:
 .daybadge.orange{background:linear-gradient(135deg,#FBBF24,#E8930C)}
 .daybadge.gray{background:linear-gradient(135deg,#A7AFBC,#767E8C)}
 .daycount{font-weight:800;color:#0E7C86;font-size:18px;white-space:nowrap}
+.donebtn{display:block;width:100%;margin-top:10px;padding:10px;border:1.5px solid #0E7C86;border-radius:12px;background:#E6F2F2;color:#0E7C86;font-weight:700;font-size:15px}
+.donebtn:active{background:#D8ECEC}.donebtn:disabled{opacity:.55}
 .seller{font-size:15px;line-height:1.9}
 .seller b{color:#0E7C86}
 .fade{position:fixed;left:0;right:0;bottom:0;height:180px;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(to bottom,rgba(230,242,242,0) 0%,rgba(230,242,242,.32) 45%,rgba(230,242,242,.82) 80%,#E6F2F2 100%)}
@@ -56,36 +58,65 @@ function section(badgeClass,label,count,inner){
   +'<span class="daycount">'+count+'件</span></div>'+inner+'</section>';
 }
 function thumb(url){return url?'<img class="thumb" src="'+esc(url)+'" alt="" loading="lazy">':'<div class="thumbph"></div>'}
+var badgeTotal=0;
+function dismissBtn(id,dismissAt){
+ if(dismissAt)return '<button class="donebtn" disabled data-dismiss-at="'+Number(dismissAt)+'">対応済み（3分後に消えます）</button>';
+ return '<button class="donebtn" onclick="markAnalysisDone(this,\''+esc(id)+'\')">対応済みにする</button>';
+}
+function hideCard(card){
+ if(!card||card.style.display==='none')return;
+ card.style.display='none';
+ var sec=card.closest('section');
+ if(sec){var c=sec.querySelector('.daycount');if(c){var n=parseInt(c.textContent,10);if(!isNaN(n)&&n>0)c.textContent=(n-1)+'件';}}
+ if(card.dataset.cat==='losing'||card.dataset.cat==='unlisted'){
+  badgeTotal=Math.max(0,badgeTotal-1);
+  document.getElementById('badge').textContent=badgeTotal+'件';
+ }
+ updateFade();
+}
+function scheduleHide(btn,dismissAt){
+ var remain=Number(dismissAt)+3*60*1000-Date.now();
+ setTimeout(function(){hideCard(btn.closest('.card'))},Math.max(0,remain));
+}
+window.markAnalysisDone=function(btn,id){
+ btn.disabled=true;btn.textContent='記録中…';
+ fetch(API+'?file=analysisdismiss&key='+encodeURIComponent(key)+'&id='+encodeURIComponent(id))
+ .then(function(r){return r.json()}).then(function(res){
+  if(!res.ok)throw new Error(res.error||'失敗');
+  btn.textContent='対応済み（3分後に消えます）';
+  scheduleHide(btn,res.dismissedAt||Date.now());
+ }).catch(function(e){btn.disabled=false;btn.textContent='対応済みにする';alert('記録できませんでした（'+e.message+'）。再読み込みしてください。')});
+};
 function losingCard(it){
  var meta='自店 '+money(it.ownPriceUsd)+'＋送料 '+money(it.ownShippingUsd)+'（総額 '+money(it.ownTotalUsd)+'）<br>'
   +'競合 '+esc(it.competitorSeller)+' 総額 '+money(it.competitorTotalUsd)
   +' → <span class="diff">'+money(it.diffUsd)+' 高い</span>';
- return '<div class="card"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
+ return '<div class="card" data-cat="losing"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
   +'<div><div class="name">'+esc(it.ownTitle)+'</div><div class="meta">'+meta+'</div></div>'
-  +'<div class="chev">›</div></a></div>';
+  +'<div class="chev">›</div></a>'+dismissBtn('losing:'+it.ownItemId,it.dismissAt)+'</div>';
 }
 function unlistedCard(it){
  var meta=esc(it.competitorSeller)+' ・ 総額 '+money(it.totalUsd)
   +'（本体 '+money(it.priceUsd)+'＋送料 '+money(it.shippingUsd)+'）';
- return '<div class="card"><a class="row" href="'+itemUrl(it.itemId)+'">'+thumb(it.imageUrl)
+ return '<div class="card" data-cat="unlisted"><a class="row" href="'+itemUrl(it.itemId)+'">'+thumb(it.imageUrl)
   +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div>'
-  +'<div class="chev">›</div></a></div>';
+  +'<div class="chev">›</div></a>'+dismissBtn('unlisted:'+it.itemId,it.dismissAt)+'</div>';
 }
 function ambiguousCard(it){
  var meta='競合 '+esc(it.competitorSeller)+' 総額 '+money(it.competitorTotalUsd)
   +'<br>自店の近い商品: '+esc(it.ownTitle)+'（総額 '+money(it.ownTotalUsd)+'）';
- return '<div class="card"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
+ return '<div class="card" data-cat="ambiguous"><a class="row" href="'+itemUrl(it.competitorItemId)+'">'+thumb(it.imageUrl)
   +'<div><div class="name">'+esc(it.competitorTitle)+'</div><div class="meta">'+meta+'</div></div>'
-  +'<div class="chev">›</div></a></div>';
+  +'<div class="chev">›</div></a>'+dismissBtn('ambiguous:'+it.competitorItemId,it.dismissAt)+'</div>';
 }
 if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';}
 else fetch(API+'?file=analysis&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
  if(!d||d.ok!==true||!d.analysis)throw new Error('bad data');
  var a=d.analysis;
- var total=(a.unlistedCount||0)+(a.priceLosingCount||0);
+ var total=(a.unlistedCount||0)+(a.priceLosingCount||0);badgeTotal=total;
  var b=document.getElementById('badge');
  b.textContent=total+'件'; b.className='pill';
- document.getElementById('sub').textContent='競合トップ3（日本発送・新品シルバニアの出品数順。出品数は販売数の目安です）と自店出品 '+a.ownListings+'件を照合。価格は本体＋送料の総額で比較し、価格負けは差額$5以上、未出品は競合2社以上が出品している商品だけを数えています（未出品の全候補は'+(a.unlistedAllCount||0)+'件）。';
+ document.getElementById('sub').textContent='競合トップ3（日本発送・新品シルバニアの出品数順。出品数は販売数の目安です）と自店出品 '+a.ownListings+'件を照合。価格は本体＋送料の総額で比較し、価格負けは差額$5以上、未出品は競合2社以上が出品している商品だけを数えています（未出品の全候補は'+(a.unlistedAllCount||0)+'件）。対応が終わったものは「対応済みにする」を押すと、3分後に消えます。';
  var sellers=(d.topSellers||[]).map(function(s,i){
   return '<div class="seller"><b>'+(i+1)+'位</b> '+esc(s.username)+'（出品 '+s.count+'件・評価 '+(s.feedbackScore||'-')+'）</div>';
  }).join('');
@@ -98,6 +129,7 @@ else fetch(API+'?file=analysis&key='+encodeURIComponent(key)).then(function(r){r
   html+=section('gray','要確認（同一商品か曖昧・上位30件）',a.ambiguousCount,(a.ambiguous||[]).map(ambiguousCard).join(''));
  }
  document.getElementById('list').innerHTML=html;
+ document.querySelectorAll('[data-dismiss-at]').forEach(function(btn){scheduleHide(btn,btn.dataset.dismissAt)});
  var now=new Date();
  document.getElementById('updated').textContent='↻ '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  updateFade();
