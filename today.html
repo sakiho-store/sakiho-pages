@@ -43,6 +43,7 @@
       .profit { font-size: 16px; font-weight: 700; color: #1E9E5A; margin-top: 4px; }
       .profit.minus { color: #DA303E; }
       .profit.unknown { color: #DA303E; font-size: 15px; }
+      .stock { font-size: 15px; font-weight: 700; color: #1E9E5A; margin-top: 4px; }
       .clear {
         background: #E0F6E9; color: #1E9E5A; font-weight: 700; font-size: 18px;
         text-align: center; border-radius: 16px; padding: 36px 16px;
@@ -178,9 +179,13 @@
               ? '<div class="profit unknown">原価未入力</div>'
               : '<div class="profit' + (item.profitYen < 0 ? ' minus' : '') + '">' +
                 (item.profitYen < 0 ? '-' : '+') + yen(item.profitYen) + '</div>';
+            var stock = (typeof item.stock === 'number' && isFinite(item.stock) && item.stock >= 0)
+              ? '<div class="stock">販売後の在庫：' + item.stock +
+                (item.stock === 0 ? '（売り切れ）' : '') + '</div>'
+              : '';
             var inner = img +
               '<div class="col"><div class="title">' + esc(item.title || '（商品名なし）') + '</div>' +
-              profit + '</div>' + (item.orderId || item.sheetUrl ? '<div class="chev">›</div>' : '');
+              profit + stock + '</div>' + (item.orderId || item.sheetUrl ? '<div class="chev">›</div>' : '');
             var href = item.orderId
               ? 'https://www.ebay.com/sh/ord/details?orderid=' + encodeURIComponent(item.orderId)
               : item.sheetUrl;
