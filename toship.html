@@ -41,12 +41,13 @@ function daysLabel(d){return d<0?'期限切れ':d===0?'今日まで':'あと'+d+
 function updateFade(){var f=document.getElementById('fade');var max=document.documentElement.scrollHeight-innerHeight;
  if(max<=10){f.style.display='none';return}var remain=max-scrollY;f.style.display='block';f.style.opacity=Math.min(1,remain/160)}
 addEventListener('scroll',updateFade);
-if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットの発送をタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
-else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+var shown=false;
+function jstDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}
+function render(d){
  var p=d.ship||{count:0,items:[]};
- var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='pill zero';
+ var b=document.getElementById('badge');b.textContent=p.count+'件';b.className=p.count?'pill':'pill zero';
  document.getElementById('updated').textContent='↻ '+String(d.updated||'').split(' ')[1];
- if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 発送なし</div>';return}
+ if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 発送なし</div>';updateFade();return}
  var items=p.items.slice().sort(function(a,b){return a.days-b.days});
  var html='',cur=null;
  items.forEach(function(it){
@@ -62,7 +63,20 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
    '<div><div class="name">'+esc(it.name)+'</div><div class="meta"><span class="due'+(it.days<=3?' urgent':'')+'">'+'発送期限 '+esc(it.due)+' ・'+daysLabel(it.days)+'</span></div></div>'+
    '<div class="chev">›</div></a></div>'}
  updateFade();
-}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+}
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットの発送をタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
+else{
+ // 前回データを即表示し、裏で最新を取得して差し替える（鍵は保存しない）。日付が変わっていたら前回分は表示しない。
+ try{
+  var saved=JSON.parse(localStorage.getItem('actionDataCache')||'null');
+  if(saved&&saved.d&&saved.d.ok!==false&&saved.d.ship&&jstDate(saved.t)===jstDate(Date.now())){render(saved.d);shown=true;}
+ }catch(e){}
+ fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+  if(!d||d.ok===false)throw new Error('bad data');
+  render(d);shown=true;
+  try{localStorage.setItem('actionDataCache',JSON.stringify({t:Date.now(),d:d}));}catch(e){}
+ }).catch(function(){if(!shown)document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+}
 </script><script>
 (function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<170)scrollTo(0,0)},120)}
 addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();

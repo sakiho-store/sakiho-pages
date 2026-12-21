@@ -47,43 +47,70 @@ function daysLabel(d){return d<0?'期限切れ':d===0?'今日まで':'あと'+d+
 function updateFade(){var f=document.getElementById('fade');var max=document.documentElement.scrollHeight-innerHeight;
  if(max<=10){f.style.display='none';return}var remain=max-scrollY;f.style.display='block';f.style.opacity=Math.min(1,remain/160)}
 addEventListener('scroll',updateFade);
-if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットの仕入をタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
-else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+var shown=false;
+var lastData=null;
+var doneKeys={};
+var doneItems={};
+var dataVersion=0;
+function jstDate(ms){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}
+function saveCache(d){try{localStorage.setItem('actionDataCache',JSON.stringify({t:Date.now(),d:d}));}catch(e){}}
+function itemKey(it){return (it.sheetName||'')+'|'+(it.row||'')+'|'+(it.orderId||'')}
+function render(d){
+ lastData=d;
  var p=d.purchase||{count:0,items:[]};
- var b=document.getElementById('badge');b.textContent=p.count+'件';if(!p.count)b.className='pill zero';
+ var items=p.items.filter(function(it){return !doneKeys[itemKey(it)]});
+ var count=p.count-(p.items.length-items.length);
+ var b=document.getElementById('badge');b.textContent=count+'件';b.className=count?'pill':'pill zero';
  document.getElementById('updated').textContent='↻ '+String(d.updated||'').split(' ')[1];
- if(!p.items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 仕入なし</div>';return}
- var count=p.count;
  function updateGroup(days,delta){
   var head=document.querySelector('.dayhead[data-days="'+days+'"]');if(!head)return;
   var cntEl=head.querySelector('.daycount');var n=parseInt(cntEl.textContent,10)+delta;
   cntEl.textContent=n+'件';head.style.display=n>0?'':'none';
  }
  window.markDone=function(btn,sheet,row,order){
+  var k=sheet+'|'+row+'|'+order;
   btn.disabled=true;btn.textContent='記録中…';
   fetch(API+'?file=purchasedone&key='+encodeURIComponent(key)+'&sheet='+encodeURIComponent(sheet)+'&row='+row+'&order='+encodeURIComponent(order))
   .then(function(r){return r.json()}).then(function(res){
    if(!res.ok)throw new Error(res.error||'失敗');
-   var card=btn.closest('.card');card.style.display='none';updateGroup(card.dataset.days,-1);
-   count--;var b=document.getElementById('badge');b.textContent=count+'件';if(!count)b.className='pill zero';
+   doneKeys[k]=true;dataVersion++;
+   if(lastData&&lastData.purchase){
+    var idx=-1;
+    lastData.purchase.items.forEach(function(it,i){if(itemKey(it)===k)idx=i});
+    if(idx>=0){doneItems[k]=lastData.purchase.items[idx];lastData.purchase.items.splice(idx,1);lastData.purchase.count=Math.max(0,lastData.purchase.count-1);}
+    saveCache(lastData);
+   }
+   var card=btn.closest('.card');
+   if(card&&card.isConnected){
+    card.style.display='none';updateGroup(card.dataset.days,-1);
+    count--;b.textContent=count+'件';if(!count)b.className='pill zero';
+   }
    var u=document.getElementById('undo');document.getElementById('undoText').textContent='仕入れ完了にしました';
    u.style.display='flex';
    document.getElementById('undoBtn').onclick=function(){
     fetch(API+'?file=purchasedone&undo=1&key='+encodeURIComponent(key)+'&sheet='+encodeURIComponent(sheet)+'&row='+row+'&order='+encodeURIComponent(order))
     .then(function(r){return r.json()}).then(function(res2){
      if(!res2.ok)throw new Error(res2.error||'失敗');
-     card.style.display='';updateGroup(card.dataset.days,1);btn.disabled=false;btn.textContent='仕入れ完了にする';
-     count++;b.textContent=count+'件';b.className='pill';
+     delete doneKeys[k];dataVersion++;
+     if(lastData&&lastData.purchase&&doneItems[k]){
+      lastData.purchase.items.push(doneItems[k]);lastData.purchase.count++;
+      delete doneItems[k];saveCache(lastData);
+     }
+     if(card&&card.isConnected){
+      card.style.display='';updateGroup(card.dataset.days,1);btn.disabled=false;btn.textContent='仕入れ完了にする';
+      count++;b.textContent=count+'件';b.className='pill';
+     }else if(lastData){render(lastData);}
      u.style.display='none';updateFade();
     }).catch(function(){alert('元に戻せませんでした。再読み込みしてください。')});
    };
    updateFade();
   }).catch(function(e){btn.disabled=false;btn.textContent='仕入れ完了にする';alert('記録できませんでした（'+e.message+'）。再読み込みしてください。')});
  };
- var items=p.items.slice().sort(function(a,b){return a.days-b.days});
+ if(!items.length){document.getElementById('list').innerHTML='<div class="empty">✓ 仕入なし</div>';updateFade();return}
+ var sorted=items.slice().sort(function(a,b){return a.days-b.days});
  var html='',cur=null;
- items.forEach(function(it){
-  if(it.days!==cur){var first=(cur===null);cur=it.days;var cnt=items.filter(function(x){return x.days===cur}).length;
+ sorted.forEach(function(it){
+  if(it.days!==cur){var first=(cur===null);cur=it.days;var cnt=sorted.filter(function(x){return x.days===cur}).length;
    html+=(first?'':'</section>')+'<section><div class="dayhead" data-days="'+cur+'"><span class="daybadge">'+daysLabel(cur)+'</span><span class="daycount">'+cnt+'件</span></div>';}
   html+=cardHtml(it);
  });
@@ -97,7 +124,29 @@ else fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r)
    (it.sheetName&&it.row?'<button class="donebtn" onclick="markDone(this,\''+esc(it.sheetName)+'\','+it.row+',\''+esc(it.orderId||'')+'\')">仕入れ完了にする</button>':'')+
    '</div>'}
  updateFade();
-}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+}
+function load(){
+ var v=dataVersion;
+ fetch(API+'?file=actiondata&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+  if(!d||d.ok===false)throw new Error('bad data');
+  if(v!==dataVersion){load();return;}
+  if(d.purchase){
+   var before=d.purchase.items.length;
+   d.purchase.items=d.purchase.items.filter(function(it){return !doneKeys[itemKey(it)]});
+   d.purchase.count=Math.max(0,d.purchase.count-(before-d.purchase.items.length));
+  }
+  render(d);shown=true;saveCache(d);
+ }).catch(function(){if(!shown)document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>再読み込みしてください。</div>'});
+}
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットの仕入をタップして開き直してください。</div>';document.getElementById('badge').textContent='-';}
+else{
+ // 前回データを即表示し、裏で最新を取得して差し替える（鍵は保存しない）。日付が変わっていたら前回分は表示しない。
+ try{
+  var saved=JSON.parse(localStorage.getItem('actionDataCache')||'null');
+  if(saved&&saved.d&&saved.d.ok!==false&&saved.d.purchase&&jstDate(saved.t)===jstDate(Date.now())){render(saved.d);shown=true;}
+ }catch(e){}
+ load();
+}
 </script><script>
 (function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<170)scrollTo(0,0)},120)}
 addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();

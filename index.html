@@ -116,6 +116,18 @@
       var lastId = null;
       var lastCard = null;
       var undoTimer = null;
+      var shown = false;
+      var lastData = null;
+      var dismissedIds = {};
+      var dismissedItems = {};
+      var dataVersion = 0;
+
+      function jstDate(ms) {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+      }
+      function saveCache(d) {
+        try { localStorage.setItem('actionDataCache', JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+      }
 
       function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -165,6 +177,18 @@
         btn.disabled = true;
         callDismiss(id, false).then(function (r) {
           if (!r.ok) throw new Error(r.error || '失敗');
+          dismissedIds[id] = true;
+          dataVersion++;
+          if (lastData && lastData.messages) {
+            var idx = -1;
+            (lastData.messages.items || []).forEach(function (it, i) { if (String(it.id) === String(id)) idx = i; });
+            if (idx >= 0) {
+              dismissedItems[id] = lastData.messages.items[idx];
+              lastData.messages.items.splice(idx, 1);
+              lastData.messages.count = Math.max(0, (lastData.messages.count || 0) - 1);
+            }
+            saveCache(lastData);
+          }
           lastId = id;
           lastCard = card;
           card.style.opacity = '0';
@@ -201,6 +225,23 @@
         var id = lastId;
         callDismiss(id, true).then(function (r) {
           if (!r.ok) throw new Error(r.error || '失敗');
+          delete dismissedIds[id];
+          dataVersion++;
+          if (lastData && lastData.messages && dismissedItems[id]) {
+            lastData.messages.items = lastData.messages.items || [];
+            lastData.messages.items.push(dismissedItems[id]);
+            lastData.messages.items.sort(function (a, b) { return (a.hours || 0) - (b.hours || 0); });
+            lastData.messages.count = (lastData.messages.count || 0) + 1;
+            delete dismissedItems[id];
+            saveCache(lastData);
+          }
+          if (lastCard && !lastCard.isConnected && lastData) {
+            render(lastData);
+            document.getElementById('undo').style.display = 'none';
+            lastId = null;
+            lastCard = null;
+            return;
+          }
           if (lastCard) {
             lastCard.style.display = '';
             lastCard.style.opacity = '1';
@@ -220,9 +261,11 @@
       });
 
       function render(data) {
+        lastData = data;
         var messages = data.messages || {};
-        var items = messages.items || [];
-        var count = messages.count || 0;
+        var allItems = messages.items || [];
+        var items = allItems.filter(function (it) { return !dismissedIds[it.id]; });
+        var count = Math.max(0, (messages.count || 0) - (allItems.length - items.length));
         setCount(count);
         var updated = String(data.updated || '');
         document.getElementById('upd').textContent =
@@ -284,19 +327,42 @@
             'ウィジェットの返信をタップして開き直してください。', false);
           return;
         }
-        contentEl.innerHTML = '<div class="state"><div class="msg">読み込み中…</div></div>';
-        countEl.textContent = '…';
-        countEl.className = 'pill loading';
+        // 前回データを即表示し、裏で最新を取得して差し替える（鍵は保存しない）。
+        // 日付が変わっていたら前回分は表示しない。
+        if (!shown) {
+          try {
+            var saved = JSON.parse(localStorage.getItem('actionDataCache') || 'null');
+            if (saved && saved.d && saved.d.ok !== false && saved.d.messages &&
+                jstDate(saved.t) === jstDate(Date.now())) {
+              render(saved.d);
+              shown = true;
+            }
+          } catch (e) {}
+        }
+        if (!shown) {
+          contentEl.innerHTML = '<div class="state"><div class="msg">読み込み中…</div></div>';
+          countEl.textContent = '…';
+          countEl.className = 'pill loading';
+        }
+        var v = dataVersion;
         fetch(EXEC + '?file=actiondata&key=' + encodeURIComponent(KEY))
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (!data || data.ok === false) {
               throw new Error((data && data.error) || '取得できませんでした');
             }
+            if (v !== dataVersion) { load(); return; }
+            if (data.messages && data.messages.items) {
+              var before = data.messages.items.length;
+              data.messages.items = data.messages.items.filter(function (it) { return !dismissedIds[it.id]; });
+              data.messages.count = Math.max(0, (data.messages.count || 0) - (before - data.messages.items.length));
+            }
             render(data);
+            shown = true;
+            saveCache(data);
           })
           .catch(function (e) {
-            showState('読み込めませんでした', e.message || String(e), true);
+            if (!shown) showState('読み込めませんでした', e.message || String(e), true);
           });
       }
 

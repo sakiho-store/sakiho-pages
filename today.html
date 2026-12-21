@@ -197,14 +197,36 @@
         updateFade();
       }
 
+      var shown = false;
+      function jstYM(ms) {
+        var parts = {};
+        new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric' })
+          .formatToParts(new Date(ms)).forEach(function (x) { parts[x.type] = x.value; });
+        return parts.year + '-' + parts.month;
+      }
       function load() {
+        // 前回データを即表示し、裏で最新を取得して差し替える（鍵は保存しない）。
+        // 月が変わっていたら前回分は表示しない。
+        if (!shown) {
+          try {
+            var saved = JSON.parse(localStorage.getItem('monthDataCache') || 'null');
+            if (saved && saved.d && saved.d.ok === true &&
+                jstYM(saved.t) === jstYM(Date.now()) &&
+                saved.d.month === Number(jstYM(Date.now()).split('-')[1])) {
+              render(saved.d);
+              shown = true;
+            }
+          } catch (e) {}
+        }
         fetch(EXEC + '?file=monthdata&key=' + encodeURIComponent(KEY))
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (!data || data.ok !== true) throw new Error('bad data');
             render(data);
+            shown = true;
+            try { localStorage.setItem('monthDataCache', JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
           })
-          .catch(function () { showState('データを取得できませんでした'); });
+          .catch(function () { if (!shown) showState('データを取得できませんでした'); });
       }
       load();
     </script>
