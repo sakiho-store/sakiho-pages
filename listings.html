@@ -55,9 +55,7 @@ function card(it){
   +(it.picture?'<img class="thumb" src="'+esc(it.picture)+'" alt="" loading="lazy">':'<div class="thumb" style="width:64px;height:64px;border-radius:12px;background:#F6D9C4;flex:none"></div>')
   +'<div><div class="name">'+esc(it.title)+'</div><div class="meta">'+meta+'</div></div><div class="chev">›</div></a></div>';
 }
-if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';}
-else fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
- if(!d||d.ok!==true)throw new Error('bad data');
+function render(d,when){
  var b=document.getElementById('badge');
  b.textContent=(d.active===null||d.active===undefined)?'出品中 -':'出品中 '+d.active+'件';
  b.className='pill';
@@ -78,10 +76,28 @@ else fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function
    return '<section>'+head+(dayItems.length?dayItems.map(card).join(''):'<div style="background:#EDE7F6;border:2px dashed #C4B5E8;border-radius:16px;padding:28px 12px;margin-bottom:12px;text-align:center;color:#7B5EA7;font-weight:700">今日の出品はまだありません</div>')+'</section>';
   }).join('');
  }
- var now=new Date();
+ var now=new Date(when||Date.now());
  document.getElementById('updated').textContent='↻ '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  updateFade();
-}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>少し待って再読み込みしてください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';});
+}
+var shown=false;
+if(!key){document.getElementById('list').innerHTML='<div class="empty">鍵が渡っていません<br>ウィジェットをタップして開き直してください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';}
+else{
+ // 前回データを即表示し、裏で最新を取得して差し替える（鍵は保存しない）
+ try{
+  var saved=JSON.parse(localStorage.getItem('listingsCache')||'null');
+  var ptMonth=Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',month:'numeric'}).format(new Date()));
+  if(saved&&saved.d&&saved.d.ok===true&&saved.d.month===ptMonth){render(saved.d,saved.t);shown=true;}
+ }catch(e){}
+ fetch(API+'?file=monthlistings&key='+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(d){
+  if(!d||d.ok!==true)throw new Error('bad data');
+  render(d);
+  try{localStorage.setItem('listingsCache',JSON.stringify({t:Date.now(),d:d}));}catch(e){}
+ }).catch(function(){
+  if(shown)return;
+  document.getElementById('list').innerHTML='<div class="empty">取得できませんでした<br>少し待って再読み込みしてください。</div>';document.getElementById('badge').textContent='-';document.getElementById('sub').textContent='';
+ });
+}
 </script><script>
 (function(){var t;function snap(){clearTimeout(t);t=setTimeout(function(){if(scrollY>0&&scrollY<170)scrollTo(0,0)},120)}
 addEventListener('scroll',snap,{passive:true});addEventListener('touchend',snap,{passive:true});})();
