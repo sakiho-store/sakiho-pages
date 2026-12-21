@@ -392,7 +392,7 @@ function updateTimetable() {
     });
 }
 document.getElementById('timetableBanner').addEventListener('click', updateTimetable);
-checkTimetable();
+setTimeout(checkTimetable, 4000);
 
 (function init() {
   var snap = null;
@@ -442,7 +442,7 @@ checkTimetable();
   var footer=document.getElementById('pageFooter'); if(footer) document.body.appendChild(footer);
 
   function renderAll(trainsByDep){
-    var target=null;
+    var target=null,lastBlock=null;
     wrap.innerHTML='';
     [16,17,18,19,20].forEach(function(h){
       var row=document.createElement('div');
@@ -469,22 +469,44 @@ checkTimetable();
             +'<div class="meta">到着・経路を取得中…</div>';
         }
         if(!target && dep>=now) target=block;
+        lastBlock=block;
         section.appendChild(block);
       });
     });
     restoreSent();
-    if(target && !window.__scrolled){window.__scrolled=1;window.scrollTo(0,target.getBoundingClientRect().top+window.scrollY-150);}
+    // 読み込みのたびに今の時間帯 (次の便) へジャンプする。
+    // ただし本人が自分でスクロールしたら、もう動かさない
+    if(!target) target=lastBlock; // 全便過ぎていたら最後の時間帯へ
+    if(target && !window.__userScrolled){
+      var y=target.getBoundingClientRect().top+window.scrollY-150;
+      window.scrollTo(0,Math.max(0,y));
+    }
   }
-  renderAll(null);
+  ['touchmove','wheel'].forEach(function(ev){
+    window.addEventListener(ev,function(){window.__userScrolled=1;},{passive:true});
+  });
+  // 前回取得した全便データを即表示して、裏で最新に差し替える (読み込み待ちをなくす)
+  var ALL_KEY='trainAllCacheV1_'+((day===0||day===6)?'hol':'week');
+  var cached=null;
+  try{ cached=JSON.parse(localStorage.getItem(ALL_KEY)); }catch(e){}
+  if(cached && cached.trains){
+    var byDep0={};
+    cached.trains.forEach(function(t){byDep0[t.dep]=t;});
+    renderAll(byDep0);
+  }else{
+    renderAll(null);
+  }
   fetch(EXEC+'?file=trainall')
     .then(function(r){return r.json();})
     .then(function(data){
       if(!data||!data.trains) throw new Error('bad data');
+      try{ localStorage.setItem(ALL_KEY,JSON.stringify(data)); }catch(e){}
       var byDep={};
       data.trains.forEach(function(t){byDep[t.dep]=t;});
       renderAll(byDep);
     })
     .catch(function(){
+      if(cached && cached.trains) return; // キャッシュ表示をそのまま残す
       // 取得失敗時は発車時刻だけの表示のままにする (概算を実測のように出さない)
       var metas=wrap.querySelectorAll('.meta');
       for(var i=0;i<metas.length;i++) metas[i].textContent='到着・経路を取得できませんでした';
