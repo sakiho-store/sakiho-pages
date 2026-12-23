@@ -464,7 +464,9 @@ doSync();
   function show(){ disp.textContent = expr || "0"; }
   function calc(){
     try{
-      var e = expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/%/g,"/100");
+      var e = expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+      e = e.replace(/(\d+(?:\.\d+)?)([+\-])(\d+(?:\.\d+)?)%/g, function(m,a,op,b){ return a + op + "(" + a + "*" + b + "/100)"; });
+      e = e.replace(/%/g,"/100");
       if(!/^[0-9.+\-*/() ]+$/.test(e)) return;
       var v = Function('"use strict";return(' + e + ")")();
       expr = String(Math.round(v * 1e10) / 1e10);
