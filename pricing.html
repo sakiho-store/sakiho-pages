@@ -441,27 +441,34 @@ doSync();
 
 <style>
 #calcBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:#333;color:#fff;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:60;cursor:pointer}
-#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 28px));background:#1c1c1e;border-radius:20px;padding:16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
+#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 28px));background:#000;border-radius:24px;padding:16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
 #calcPanel.open{display:block}
-#calcDisp{color:#fff;font-size:40px;font-weight:300;text-align:right;padding:6px 4px 14px;min-height:56px;word-break:break-all}
+#calcDisp{color:#fff;font-size:48px;font-weight:300;text-align:right;padding:6px 4px 14px;min-height:56px;word-break:break-all}
 #calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#calcKeys button{height:58px;border-radius:50%;border:0;font-size:22px;background:#333;color:#fff;cursor:pointer}
-#calcKeys button.fn{background:#a5a5a5;color:#000}
-#calcKeys button.op{background:#f59e0b;color:#fff}
-#calcKeys button.zero{grid-column:span 2;border-radius:29px;text-align:left;padding-left:24px}
+#calcKeys button{aspect-ratio:1;height:auto;border-radius:50%;border:0;font-size:22px;background:#333;color:#fff;cursor:pointer}
+#calcKeys button.fn{background:#a5a5a5;color:#000;font-size:20px}
+#calcKeys button.op{background:#ff9f0a;color:#fff;font-size:26px}
+
 </style>
 <button id="calcBtn" type="button" aria-label="電卓">🧮</button>
 <div id="calcPanel">
-  <div id="calcDisp">0</div>
+  <div id="calcDisp">0</div><div id="calcUsd" style="color:#8e8e93;font-size:20px;text-align:right;padding:0 4px 12px;min-height:26px"></div>
   <div id="calcKeys"></div>
 </div>
 <script>
 (function(){
   var expr = "";
   var disp = document.getElementById("calcDisp");
-  var keys = ["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="];
+  var keys = ["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
   var box = document.getElementById("calcKeys");
-  function show(){ disp.textContent = expr || "0"; }
+  function show(){
+    disp.textContent = expr || "0";
+    var usd = document.getElementById("calcUsd");
+    var v = parseFloat(expr);
+    var fxEl = document.getElementById("fx");
+    var fx = fxEl ? parseFloat(fxEl.value) : 0;
+    usd.textContent = (isFinite(v) && fx > 0 && /^[0-9.]+$/.test(expr)) ? "≈ $" + (Math.round(v / fx * 100) / 100).toLocaleString("en-US",{minimumFractionDigits:2}) : "";
+  }
   function calc(){
     try{
       var e = expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
@@ -477,11 +484,11 @@ doSync();
     var b = document.createElement("button"); b.type = "button"; b.textContent = k;
     if("AC⌫%".indexOf(k) >= 0) b.className = "fn";
     if("÷×−+=".indexOf(k) >= 0) b.className = "op";
-    if(k === "0") b.className = "zero";
     b.addEventListener("click", function(){
       if(k === "AC") expr = "";
       else if(k === "⌫") expr = expr.slice(0, -1);
       else if(k === "=") { calc(); return; }
+      else if(k === "±") expr = expr.charAt(0) === "-" ? expr.slice(1) : "-" + expr;
       else expr += k;
       show();
     });
