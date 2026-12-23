@@ -440,49 +440,70 @@ doSync();
 </script>
 
 <style>
-#calcBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:#333;color:#fff;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:60;cursor:pointer}
-#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 28px));background:#000;border-radius:24px;padding:16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45);display:none}
+#calcBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:60;cursor:pointer}
+#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 28px));background:#000;border-radius:28px;padding:22px 16px 16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;font-family:-apple-system,sans-serif}
 #calcPanel.open{display:block}
-#calcDisp{color:#fff;font-size:48px;font-weight:300;text-align:right;padding:6px 4px 14px;min-height:56px;word-break:break-all}
-#calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#calcKeys button{aspect-ratio:1;height:auto;border-radius:50%;border:0;font-size:22px;background:#333;color:#fff;cursor:pointer}
-#calcKeys button.fn{background:#a5a5a5;color:#000;font-size:20px}
-#calcKeys button.op{background:#ff9f0a;color:#fff;font-size:26px}
-
+.calcRow{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;padding:0 4px}
+.calcVal{color:#fff;font-size:44px;font-weight:300;word-break:break-all;text-align:right}
+.calcCur{color:#8e8e93;font-size:17px;font-weight:500;white-space:nowrap}
+#calcUsdRow .calcVal{color:#8e8e93}
+#calcSwapRow{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+#calcSwap{background:none;border:0;color:#ff9500;font-size:19px;cursor:pointer;padding:2px 4px}
+#calcSwapRow hr{flex:1;border:0;border-top:1px solid #2c2c2e;margin:0}
+#calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:14px}
+#calcKeys button{aspect-ratio:1;border-radius:50%;border:0;font-size:25px;background:#333;color:#fff;cursor:pointer;font-family:-apple-system,sans-serif}
+#calcKeys button.fn{background:#636366;color:#fff;font-size:22px}
+#calcKeys button.op{background:#ff9500;color:#fff;font-size:28px}
 </style>
-<button id="calcBtn" type="button" aria-label="電卓" style="background:#000 url(calc-icon.png?v=2) center/cover no-repeat"></button>
+<button id="calcBtn" type="button" aria-label="電卓" style="background:#fff url(calc-icon.png?v=2) center/cover no-repeat"></button>
 <div id="calcPanel">
-  <div id="calcDisp">0</div><div id="calcUsd" style="color:#8e8e93;font-size:20px;text-align:right;padding:0 4px 12px;min-height:26px"></div>
+  <div class="calcRow"><div class="calcVal" id="calcDisp">0</div><div class="calcCur" id="calcCurTop">JPY</div></div>
+  <div id="calcSwapRow"><button id="calcSwap" type="button" aria-label="通貨入替">↑↓</button><hr></div>
+  <div class="calcRow" id="calcUsdRow"><div class="calcVal" id="calcUsd">0</div><div class="calcCur" id="calcCurBot">USD</div></div>
   <div id="calcKeys"></div>
 </div>
 <script>
 (function(){
-  var expr = "";
-  var disp = document.getElementById("calcDisp");
-  var keys = ["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
+  var expr = "", usdFirst = false;
+  var disp = document.getElementById("calcDisp"), usd = document.getElementById("calcUsd");
   var box = document.getElementById("calcKeys");
+  function fmt(v){
+    if(!isFinite(v)) return "エラー";
+    var neg = v < 0; v = Math.abs(v);
+    var s = String(Math.round(v * 1e8) / 1e8);
+    var p = s.split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + p.join(".");
+  }
   function show(){
-    disp.textContent = expr || "0";
-    var usd = document.getElementById("calcUsd");
+    disp.textContent = expr ? fmt(parseFloat(expr)) === "NaN" ? expr : expr.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "0";
     var v = parseFloat(expr);
     var fxEl = document.getElementById("fx");
     var fx = fxEl ? parseFloat(fxEl.value) : 0;
-    usd.textContent = (isFinite(v) && fx > 0 && /^[0-9.]+$/.test(expr)) ? "≈ $" + (Math.round(v / fx * 100) / 100).toLocaleString("en-US",{minimumFractionDigits:2}) : "";
+    if(isFinite(v) && fx > 0 && /^-?[0-9.]+$/.test(expr)){
+      usd.textContent = fmt(usdFirst ? v * fx : v / fx);
+    } else usd.textContent = "0";
   }
   function calc(){
+    if(!expr) return;
+    var e = expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+    e = e.replace(/([0-9.]+)%/g, function(m, n, off){
+      var before = e.slice(0, off);
+      var mm = before.match(/^(.*?)([+\-])([0-9.]+)$/);
+      if(mm) return "(" + mm[3] + "*" + n + "/100)";
+      return "(" + n + "/100)";
+    });
     try{
-      var e = expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
-      e = e.replace(/(\d+(?:\.\d+)?)([+\-])(\d+(?:\.\d+)?)%/g, function(m,a,op,b){ return a + op + "(" + a + "*" + b + "/100)"; });
-      e = e.replace(/%/g,"/100");
-      if(!/^[0-9.+\-*/() ]+$/.test(e)) return;
       var v = Function('"use strict";return(' + e + ")")();
-      expr = String(Math.round(v * 1e10) / 1e10);
-    }catch(err){ expr = ""; disp.textContent = "エラー"; return; }
+      expr = String(Math.round(v * 1e8) / 1e8);
+    }catch(err){ expr = ""; }
     show();
   }
+  var keys = ["⌫","AC","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
   keys.forEach(function(k){
-    var b = document.createElement("button"); b.type = "button"; b.textContent = k;
-    if("AC⌫%".indexOf(k) >= 0) b.className = "fn";
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = k === "±" ? "+/−" : k;
+    if("⌫AC%".indexOf(k) >= 0 && k.length <= 2 && k !== "%" || k === "%") b.className = "fn";
     if("÷×−+=".indexOf(k) >= 0) b.className = "op";
     b.addEventListener("click", function(){
       if(k === "AC") expr = "";
@@ -494,9 +515,16 @@ doSync();
     });
     box.appendChild(b);
   });
+  document.getElementById("calcSwap").addEventListener("click", function(){
+    usdFirst = !usdFirst;
+    document.getElementById("calcCurTop").textContent = usdFirst ? "USD" : "JPY";
+    document.getElementById("calcCurBot").textContent = usdFirst ? "JPY" : "USD";
+    show();
+  });
   document.getElementById("calcBtn").addEventListener("click", function(){
     document.getElementById("calcPanel").classList.toggle("open");
   });
+  show();
 })();
 </script>
 </body>
