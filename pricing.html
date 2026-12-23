@@ -441,10 +441,10 @@ doSync();
 
 <style>
 #calcBtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:60;cursor:pointer}
-#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 28px));background:#000;border-radius:28px;padding:22px 16px 16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;font-family:-apple-system,sans-serif}
+#calcPanel{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 110px);overflow-y:auto;background:#000;border-radius:28px;padding:22px 16px 16px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;font-family:-apple-system,sans-serif}
 #calcPanel.open{display:block}
 .calcRow{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;padding:0 4px}
-.calcVal{color:#fff;font-size:44px;font-weight:300;word-break:break-all;text-align:right}
+.calcVal{color:#fff;font-size:44px;font-weight:300;white-space:nowrap;text-align:right;line-height:1.15}
 .calcCur{color:#8e8e93;font-size:17px;font-weight:500;white-space:nowrap}
 #calcUsdRow .calcVal{color:#8e8e93}
 #calcSwapRow{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
@@ -483,6 +483,11 @@ doSync();
     if(isFinite(v) && fx > 0 && /^-?[0-9.]+$/.test(expr)){
       usd.textContent = fmt(usdFirst ? v * fx : v / fx);
     } else usd.textContent = "0";
+    // 桁が増えたら文字を小さくして見切れさせない
+    [disp, usd].forEach(function(el){
+      var n = el.textContent.length;
+      el.style.fontSize = n <= 7 ? "44px" : n <= 9 ? "37px" : n <= 11 ? "31px" : n <= 13 ? "26px" : n <= 16 ? "22px" : "18px";
+    });
   }
   function calc(){
     if(!expr) return;
