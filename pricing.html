@@ -559,7 +559,7 @@ html,body,button{touch-action:manipulation}
     var dy = e.changedTouches[0].clientY - touchY;
     panel.style.transition = "transform .38s cubic-bezier(.32,.72,0,1)";
     if(Math.abs(dy) > 80){
-      panel.style.transform = dy > 0 ? "translateY(110%)" : "translateY(-110%)";
+      panel.style.transform = "translateY(" + (dy > 0 ? dy + panel.offsetHeight : dy - panel.offsetHeight) + "px)";
       
       setTimeout(function(){
         panel.classList.remove("open"); btn.style.display = "";
