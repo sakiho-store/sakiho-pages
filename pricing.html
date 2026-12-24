@@ -535,6 +535,14 @@ html,body,button{touch-action:manipulation}
   document.getElementById("calcClose").addEventListener("click", function(){
     panel.classList.remove("open"); btn.style.display = "";
   });
+  var touchY = null;
+  panel.addEventListener("touchstart", function(e){ touchY = e.touches[0].clientY; }, {passive:true});
+  panel.addEventListener("touchend", function(e){
+    if(touchY !== null && e.changedTouches[0].clientY - touchY > 60){
+      panel.classList.remove("open"); btn.style.display = "";
+    }
+    touchY = null;
+  }, {passive:true});
   show();
 })();
 </script>
