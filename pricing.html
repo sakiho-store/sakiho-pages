@@ -510,6 +510,7 @@ html,body,button{touch-action:manipulation}
   keys.forEach(function(k){
     var b = document.createElement("button");
     b.type = "button"; b.textContent = k === "±" ? "+/−" : k;
+    if(k === "⌫") b.style.fontSize = "34px";
     if("⌫AC%".indexOf(k) >= 0 && k.length <= 2 && k !== "%" || k === "%") b.className = "fn";
     if("÷×−+=".indexOf(k) >= 0) b.className = "op";
     b.addEventListener("click", function(){
