@@ -453,8 +453,8 @@ html,body,button{touch-action:manipulation}
 #calcSwapRow hr{flex:1;border:0;border-top:1px solid #2c2c2e;margin:0}
 #calcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:14px}
 #calcKeys button{aspect-ratio:1;border-radius:50%;border:0;font-size:30px;background:#333;color:#fff;cursor:pointer;font-family:-apple-system,sans-serif}
-#calcKeys button.fn{background:#636366;color:#fff;font-size:26px}
-#calcKeys button.op{background:#ff9500;color:#fff;font-size:34px}
+#calcKeys button.fn{background:#636366;color:#fff;font-size:30px}
+#calcKeys button.op{background:#ff9500;color:#fff;font-size:38px}
 </style>
 <button id="calcBtn" type="button" aria-label="電卓" style="background:#fff url(calc-icon.png?v=5) center/92% no-repeat"></button>
 <div id="calcPanel">
@@ -510,12 +510,14 @@ html,body,button{touch-action:manipulation}
   keys.forEach(function(k){
     var b = document.createElement("button");
     b.type = "button"; b.textContent = k === "±" ? "+/−" : k;
-    if(k === "⌫") b.style.fontSize = "34px";
+    if(k === "±") b.style.fontSize = "30px";
+    if(k === "⌫") b.style.fontSize = "38px";
     if("⌫AC%".indexOf(k) >= 0 && k.length <= 2 && k !== "%" || k === "%") b.className = "fn";
     if("÷×−+=".indexOf(k) >= 0) b.className = "op";
     b.addEventListener("click", function(){
       if(k === "AC") expr = "";
-      else if(k === "⌫") expr = expr.slice(0, -1);
+      else if(k === "±") b.style.fontSize = "30px";
+    if(k === "⌫") expr = expr.slice(0, -1);
       else if(k === "=") { calc(); return; }
       else if(k === "±") expr = expr.charAt(0) === "-" ? expr.slice(1) : "-" + expr;
       else expr += k;
