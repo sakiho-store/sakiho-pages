@@ -516,8 +516,7 @@ html,body,button{touch-action:manipulation}
     if("÷×−+=".indexOf(k) >= 0) b.className = "op";
     b.addEventListener("click", function(){
       if(k === "AC") expr = "";
-      else if(k === "±") b.style.fontSize = "30px";
-    if(k === "⌫") expr = expr.slice(0, -1);
+      else if(k === "⌫") expr = expr.slice(0, -1);
       else if(k === "=") { calc(); return; }
       else if(k === "±") expr = expr.charAt(0) === "-" ? expr.slice(1) : "-" + expr;
       else expr += k;
