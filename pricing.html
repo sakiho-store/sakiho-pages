@@ -532,10 +532,14 @@ html,body,button{touch-action:manipulation}
   });
   var panel = document.getElementById("calcPanel"), btn = document.getElementById("calcBtn");
   btn.addEventListener("click", function(){
+    panel.style.transform = ""; panel.style.opacity = ""; panel.style.transition = "";
     panel.classList.add("open"); btn.style.display = "none";
   });
   document.getElementById("calcClose").addEventListener("click", function(){
     panel.classList.remove("open"); btn.style.display = "";
+  });
+  window.addEventListener("pageshow", function(){
+    panel.style.transform = ""; panel.style.opacity = ""; panel.style.transition = "";
   });
   var touchY = null;
   panel.addEventListener("touchstart", function(e){
