@@ -536,10 +536,27 @@ html,body,button{touch-action:manipulation}
     panel.classList.remove("open"); btn.style.display = "";
   });
   var touchY = null;
-  panel.addEventListener("touchstart", function(e){ touchY = e.touches[0].clientY; }, {passive:true});
+  panel.addEventListener("touchstart", function(e){
+    touchY = e.touches[0].clientY;
+    panel.style.transition = "none";
+  }, {passive:true});
+  panel.addEventListener("touchmove", function(e){
+    if(touchY === null) return;
+    var dy = e.touches[0].clientY - touchY;
+    panel.style.transform = dy > 0 ? "translateY(" + dy + "px)" : "";
+  }, {passive:true});
   panel.addEventListener("touchend", function(e){
-    if(touchY !== null && e.changedTouches[0].clientY - touchY > 60){
-      panel.classList.remove("open"); btn.style.display = "";
+    if(touchY === null) return;
+    var dy = e.changedTouches[0].clientY - touchY;
+    panel.style.transition = "transform .25s ease";
+    if(dy > 80){
+      panel.style.transform = "translateY(110%)";
+      setTimeout(function(){
+        panel.classList.remove("open"); btn.style.display = "";
+        panel.style.transform = ""; panel.style.transition = "";
+      }, 250);
+    } else {
+      panel.style.transform = "";
     }
     touchY = null;
   }, {passive:true});
