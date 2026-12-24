@@ -483,8 +483,8 @@ html,body,button{touch-action:manipulation}
     var fxEl = document.getElementById("fx");
     var fx = fxEl ? parseFloat(fxEl.value) : 0;
     if(isFinite(v) && fx > 0 && /^-?[0-9.]+$/.test(expr)){
-      usd.textContent = fmt(usdFirst ? v * fx : v / fx);
-    } else usd.textContent = "0";
+      usd.textContent = usdFirst ? fmt(v * fx) : (v / fx).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    } else usd.textContent = usdFirst ? "0" : "0.00";
     // 桁が増えたら文字を小さくして見切れさせない
     [disp, usd].forEach(function(el){
       var n = el.textContent.length;
