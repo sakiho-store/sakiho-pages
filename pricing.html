@@ -547,15 +547,15 @@ html,body,button{touch-action:manipulation}
     if(touchY === null) return;
     e.preventDefault();
     var dy = e.touches[0].clientY - touchY;
-    panel.style.transform = dy > 0 ? "translateY(" + dy + "px)" : "";
-    panel.style.opacity = dy > 0 ? String(Math.max(0.55, 1 - dy / 600)) : "";
+    panel.style.transform = dy !== 0 ? "translateY(" + dy + "px)" : "";
+    panel.style.opacity = dy !== 0 ? String(Math.max(0.55, 1 - Math.abs(dy) / 600)) : "";
   }, {passive:false});
   panel.addEventListener("touchend", function(e){
     if(touchY === null) return;
     var dy = e.changedTouches[0].clientY - touchY;
     panel.style.transition = "transform .38s cubic-bezier(.32,.72,0,1), opacity .38s ease";
-    if(dy > 80){
-      panel.style.transform = "translateY(110%)";
+    if(Math.abs(dy) > 80){
+      panel.style.transform = dy > 0 ? "translateY(110%)" : "translateY(-110%)";
       panel.style.opacity = "0";
       setTimeout(function(){
         panel.classList.remove("open"); btn.style.display = "";
