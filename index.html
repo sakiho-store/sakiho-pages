@@ -166,8 +166,11 @@
       }
 
       function callDismiss(id, undo) {
+        var it = null;
+        if (lastData && lastData.messages) (lastData.messages.items || []).forEach(function (x) { if (String(x.id) === String(id)) it = x; });
         return fetch(EXEC + '?file=dismiss&key=' + encodeURIComponent(KEY) +
-          '&id=' + encodeURIComponent(id) + (undo ? '&undo=1' : ''))
+          '&id=' + encodeURIComponent(id) + (undo ? '&undo=1' : '') +
+          (it ? '&sender=' + encodeURIComponent(it.sender || '') + '&item=' + encodeURIComponent(it.itemId || '') : ''))
           .then(function (r) { return r.json(); });
       }
 
