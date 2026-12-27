@@ -199,7 +199,7 @@ function confirmHomeContact(card) {
   document.getElementById('confirmMsg').textContent = '「' + text + '」';
   var row = document.getElementById('emojiRow');
   row.innerHTML = '';
-  ['😄','😊','🥱','😩','😅','🙏','😷','🥶','🥵','🍚'].forEach(function(e) {
+  ['😊','🥱','😩','😅','🙏','😷','🥶','🥵','🍚'].forEach(function(e) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = e;
     b.onclick = function() {
