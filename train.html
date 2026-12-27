@@ -231,7 +231,7 @@ function positionEmojiTail() {
   var wr = wrap.getBoundingClientRect();
   var er = em.getBoundingClientRect();
   if (!er.width) return;
-  wrap.style.setProperty('--tail-left', ((er.left + er.width / 2) - wr.left - 7) + 'px');
+  wrap.style.setProperty('--tail-left', ((er.left + er.width / 2) - wr.left - 12) + 'px');
 }
 function scrollEmoji(dir) {
   document.getElementById('emojiRow').scrollBy({ left: dir * 140, behavior: 'smooth' });
