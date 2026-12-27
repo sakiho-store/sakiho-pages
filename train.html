@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>乗り換え案内</title>
+<title>帰宅連絡</title>
 <link rel="apple-touch-icon" href="train_icon_white.png">
 <style>
   * { box-sizing: border-box; }
@@ -26,7 +26,8 @@
   }
 /* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
 .head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;height:var(--head-h);padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
-.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none}
+.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none;overflow:hidden}
+.head .icon img{width:100%;height:100%;display:block}
 .head h1{margin:6px 0 0;font-size:26px;line-height:32px;color:var(--accent);white-space:nowrap}
 .head .badgecol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
 .head .pill{background:var(--pill-bg);color:#fff;font-weight:700;font-size:17px;line-height:22px;height:34px;border-radius:18px;padding:6px 18px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
@@ -123,8 +124,8 @@
 </head>
 <body>
 <header class="head">
-  <div class="icon" aria-hidden="true">🚃</div>
-  <h1>乗り換え案内</h1>
+  <div class="icon" aria-hidden="true"><img src="train_icon_white.png" alt=""></div>
+  <h1>帰宅連絡</h1>
   <div class="badgecol"><div class="pill" id="statusBadge">平常運転</div><div class="upd" id="shownAt"></div></div>
 </header>
 <div class="delay-banner" id="delayBanner" style="display:none"></div>
