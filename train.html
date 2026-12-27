@@ -82,9 +82,9 @@
   .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
   #confirmYes { background: #06C755; color: #fff; }
   #confirmNo { background: #EEF1F5; color: #333; }
-  .emoji-wrap { display: flex; align-items: center; gap: 4px; margin-top: 18px; position: relative; background: #F2F7FF; border: 2px solid #B9D2F2; border-radius: 16px; padding: 10px 6px; box-sizing: border-box; }
-  .emoji-wrap::before { content: ''; position: absolute; top: -11px; right: 36px; width: 16px; height: 16px; background: #F2F7FF; border-left: 2px solid #B9D2F2; border-top: 2px solid #B9D2F2; transform: rotate(45deg); }
-  .emoji-row { display: flex; gap: 8px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; flex: 1; min-width: 0; }
+  .emoji-wrap { display: flex; align-items: center; gap: 4px; margin-top: 18px; position: relative; background: #F2F7FF; border: 2px solid #B9D2F2; border-radius: 16px; padding: 6px; box-sizing: border-box; }
+  .emoji-wrap::before { content: ''; position: absolute; top: -11px; left: var(--tail-left, calc(100% - 52px)); transition: left .2s; width: 16px; height: 16px; background: #F2F7FF; border-left: 2px solid #B9D2F2; border-top: 2px solid #B9D2F2; transform: rotate(45deg); }
+  .emoji-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px; scroll-behavior: smooth; scrollbar-width: none; flex: 1; min-width: 0; }
   .emoji-row::-webkit-scrollbar { display: none; }
   .emoji-arrow { border: none; background: #FFFFFF; color: #3468BE; border-radius: 10px; font-size: 15px; font-weight: 700; padding: 10px 5px; cursor: pointer; flex: none; }
   .emoji-row button { flex: none; border: none; background: #FFFFFF; border-radius: 10px; font-size: 19px; padding: 5px 2px; cursor: pointer; }
@@ -196,7 +196,7 @@ function confirmHomeContact(card) {
   var url = card.getAttribute('data-home-url');
   if (!text || !url) return;
   pendingHome = { card: card, url: url, text: text, emoji: '' };
-  document.getElementById('confirmMsg').textContent = '「' + text + '」';
+  setConfirmMsg();
   var row = document.getElementById('emojiRow');
   row.innerHTML = '';
   ['😄','😊','🥱','😩','😅','🙏','😷','🥶','🥵','🍚','😂','🤧','😴','☔','🍺'].forEach(function(e) {
@@ -207,11 +207,30 @@ function confirmHomeContact(card) {
       pendingHome.emoji = was ? '' : e;
       row.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
       if (!was) b.classList.add('sel');
-      document.getElementById('confirmMsg').textContent = '「' + pendingHome.text + pendingHome.emoji + '」';
+      setConfirmMsg();
     };
     row.appendChild(b);
   });
   document.getElementById('confirmOverlay').classList.add('open');
+  positionEmojiTail();
+}
+function setConfirmMsg() {
+  document.getElementById('confirmMsg').innerHTML =
+    '「' + esc(pendingHome.text) + '<span id="confirmEmoji">' + esc(pendingHome.emoji) + '</span>」';
+  positionEmojiTail();
+}
+function positionEmojiTail() {
+  var wrap = document.getElementById('emojiWrap');
+  var em = document.getElementById('confirmEmoji');
+  if (!wrap) return;
+  if (!pendingHome || !pendingHome.emoji || !em) {
+    wrap.style.removeProperty('--tail-left');
+    return;
+  }
+  var wr = wrap.getBoundingClientRect();
+  var er = em.getBoundingClientRect();
+  if (!er.width) return;
+  wrap.style.setProperty('--tail-left', ((er.left + er.width / 2) - wr.left - 10) + 'px');
 }
 function scrollEmoji(dir) {
   document.getElementById('emojiRow').scrollBy({ left: dir * 140, behavior: 'smooth' });
@@ -562,7 +581,7 @@ setTimeout(checkTimetable, 4000);
 <div id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
   <div class="confirm-box">
     <div class="confirm-msg" id="confirmMsg"></div>
-    <div class="emoji-wrap">
+    <div class="emoji-wrap" id="emojiWrap">
       <button type="button" class="emoji-arrow" onclick="scrollEmoji(-1)">◀︎</button>
       <div class="emoji-row" id="emojiRow"></div>
       <button type="button" class="emoji-arrow" onclick="scrollEmoji(1)">▶︎</button>
