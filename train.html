@@ -69,6 +69,18 @@
     font-size: 15.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .line-btn.sent { background: #BDBDBD; }
+  .train-card { cursor: pointer; }
+  .sent-label { display: none; margin-top: 8px; font-size: 14px; font-weight: 700; color: #888; }
+  .train-card.sent .sent-label { display: block; }
+  #confirmOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+  #confirmOverlay.open { display: flex; }
+  .confirm-box { background: #fff; border-radius: 20px; padding: 24px 20px 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .confirm-msg { font-size: 19px; font-weight: 700; color: #222; line-height: 1.5; }
+  .confirm-sub { font-size: 14px; color: #666; margin-top: 8px; }
+  .confirm-btns { display: flex; gap: 12px; margin-top: 20px; }
+  .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
+  #confirmYes { background: #06C755; color: #fff; }
+  #confirmNo { background: #EEF1F5; color: #333; }
   .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
   .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
   .express-block {
@@ -161,35 +173,45 @@ function homeTimeText(arr) {
   var m = t % 60;
   return h + '時' + (m < 10 ? '0' : '') + m + '分ごろ帰ります';
 }
-function lineButtonHtml(train) {
+function homeContactAttrs(train) {
   if (!train.arr) return '';
   var text = homeTimeText(train.arr);
   var url = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(text);
-  return '<button class="line-btn" onclick="sendHomeContact(this, \'' + url + '\', \'' + esc(text) + '\')">'
-    + '💬 万里子に帰宅連絡（' + esc(text) + '）</button>';
+  return ' data-home-text="' + esc(text) + '" data-home-url="' + esc(url) + '" onclick="confirmHomeContact(this)"';
 }
 
 function sentKey(text) {
   var d = new Date();
   return 'homeSent_' + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate() + '_' + text;
 }
-function sendHomeContact(btn, url, text) {
-  if (btn.classList.contains('sent')) return;
-  btn.classList.add('sent');
-  btn.textContent = '✓ 送信済み（' + text + '）';
-  try { localStorage.setItem(sentKey(text), '1'); } catch (e) {}
-  location.href = url;
+var pendingHome = null;
+function confirmHomeContact(card) {
+  var text = card.getAttribute('data-home-text');
+  var url = card.getAttribute('data-home-url');
+  if (!text || !url) return;
+  pendingHome = { card: card, url: url, text: text };
+  document.getElementById('confirmMsg').textContent = '「' + text + '」';
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  pendingHome = null;
+}
+function doSendHome() {
+  if (!pendingHome) return;
+  var p = pendingHome;
+  closeConfirm();
+  p.card.classList.add('sent');
+  try { localStorage.setItem(sentKey(p.text), '1'); } catch (e) {}
+  location.href = p.url;
 }
 function restoreSent() {
-  document.querySelectorAll('.line-btn').forEach(function(btn) {
-    var m = btn.textContent.match(/（(.+ごろ帰ります)）/);
-    if (!m) return;
+  document.querySelectorAll('.train-card').forEach(function(card) {
+    var text = card.getAttribute('data-home-text');
+    if (!text) return;
     try {
-      if (localStorage.getItem(sentKey(m[1]))) {
-        btn.classList.add('sent');
-        btn.textContent = '✓ 送信済み（' + m[1] + '）';
-      }
+      if (localStorage.getItem(sentKey(text))) card.classList.add('sent');
     } catch (e) {}
   });
 }
@@ -228,7 +250,7 @@ function routeChainHtml(train) {
 function trainHtml(train, isNext) {
   var express = train.legs && train.legs.length
     && isExpressLeg(train.legs[train.legs.length - 1]);
-  var h = '<div' + (express ? ' class="express-block"' : '') + '>';
+  var h = '<div class="train-card' + (express ? ' express-block' : '') + '"' + homeContactAttrs(train) + '>';
   h += '<div class="route-head">'
      + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
@@ -240,7 +262,7 @@ function trainHtml(train, isNext) {
      + '<span class="time-sub">（' + esc(sub) + '）</span></div>';
   if (train.estimate) h += '<div class="meta">到着は目安</div>';
   h += routeChainHtml(train);
-  h += lineButtonHtml(train);
+  h += '<div class="sent-label">✓ 送信済み</div>';
   if (!train.legs || !train.legs.length) {
     h += '<div class="no-detail">'
        + (train.fixedText ? esc(train.fixedText) + '<br>' : '')
@@ -514,5 +536,15 @@ setTimeout(checkTimetable, 4000);
     });
 })();
 </script>
+<div id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
+  <div class="confirm-box">
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-sub">この内容で万里子にLINEを送りますか？</div>
+    <div class="confirm-btns">
+      <button id="confirmNo" onclick="closeConfirm()">いいえ</button>
+      <button id="confirmYes" onclick="doSendHome()">はい</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
