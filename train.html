@@ -88,7 +88,7 @@
   .emoji-row::-webkit-scrollbar { display: none; }
   .emoji-arrow { border: none; background: #FFFFFF; color: #3468BE; border-radius: 10px; font-size: 15px; font-weight: 700; padding: 10px 5px; cursor: pointer; flex: none; }
   .emoji-row button { flex: none; border: none; background: #FFFFFF; border-radius: 10px; font-size: 19px; padding: 5px 2px; cursor: pointer; }
-  .emoji-row button.sel { background: #D9F5E3; outline: 2px solid #06C755; }
+  .emoji-row button.sel { background: #D9F5E3; box-shadow: inset 0 0 0 2px #06C755; }
   .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
   .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
 
@@ -230,7 +230,7 @@ function positionEmojiTail() {
   var wr = wrap.getBoundingClientRect();
   var er = em.getBoundingClientRect();
   if (!er.width) return;
-  wrap.style.setProperty('--tail-left', ((er.left + er.width / 2) - wr.left - 10) + 'px');
+  wrap.style.setProperty('--tail-left', ((er.left + er.width / 2) - wr.left - 8) + 'px');
 }
 function scrollEmoji(dir) {
   document.getElementById('emojiRow').scrollBy({ left: dir * 140, behavior: 'smooth' });
