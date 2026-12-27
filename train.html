@@ -81,6 +81,9 @@
   .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
   #confirmYes { background: #06C755; color: #fff; }
   #confirmNo { background: #EEF1F5; color: #333; }
+  .emoji-row { display: flex; justify-content: space-between; margin-top: 16px; }
+  .emoji-row button { border: none; background: #F7F8FA; border-radius: 10px; font-size: 21px; padding: 5px 3px; cursor: pointer; }
+  .emoji-row button.sel { background: #D9F5E3; outline: 2px solid #06C755; }
   .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
   .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
   .express-block {
@@ -190,8 +193,22 @@ function confirmHomeContact(card) {
   var text = card.getAttribute('data-home-text');
   var url = card.getAttribute('data-home-url');
   if (!text || !url) return;
-  pendingHome = { card: card, url: url, text: text };
+  pendingHome = { card: card, url: url, text: text, emoji: '' };
   document.getElementById('confirmMsg').textContent = '「' + text + '」';
+  var row = document.getElementById('emojiRow');
+  row.innerHTML = '';
+  ['😄','😂','🥱','😅','😩','😷','😃','😊','😴','🤧'].forEach(function(e) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = e;
+    b.onclick = function() {
+      var was = pendingHome.emoji === e;
+      pendingHome.emoji = was ? '' : e;
+      row.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
+      if (!was) b.classList.add('sel');
+      document.getElementById('confirmMsg').textContent = '「' + pendingHome.text + pendingHome.emoji + '」';
+    };
+    row.appendChild(b);
+  });
   document.getElementById('confirmOverlay').classList.add('open');
 }
 function closeConfirm() {
@@ -204,7 +221,8 @@ function doSendHome() {
   closeConfirm();
   p.card.classList.add('sent');
   try { localStorage.setItem(sentKey(p.text), '1'); } catch (e) {}
-  location.href = p.url;
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
+    + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
 }
 function restoreSent() {
   document.querySelectorAll('.train-card').forEach(function(card) {
@@ -539,6 +557,7 @@ setTimeout(checkTimetable, 4000);
 <div id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
   <div class="confirm-box">
     <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="emoji-row" id="emojiRow"></div>
     <div class="confirm-sub">この内容で万里子にLINEを送りますか？</div>
     <div class="confirm-btns">
       <button id="confirmNo" onclick="closeConfirm()">いいえ</button>
