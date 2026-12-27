@@ -290,7 +290,7 @@ function isExpressLeg(leg) {
 function routeChainHtml(train) {
   if (!train.legs || !train.legs.length) return '';
   var parts = train.legs.map(function(leg, i) {
-    var station = i === 0 ? '中河原' : train.legs[i - 1].to;
+    var station = i === 0 ? (train.origin || '中河原') : train.legs[i - 1].to;
     var label = station;
     if (leg.type && leg.type !== '各駅停車') {
       var shortType = { '特急': '特', '急行': '急', '準特急': '準', '区間急行': '区',
@@ -319,7 +319,7 @@ function trainHtml(train, isNext) {
     && isExpressLeg(train.legs[train.legs.length - 1]);
   var h = '<div class="train-card' + (express ? ' express-block' : '') + '"' + homeContactAttrs(train) + '>';
   h += '<div class="route-head">'
-     + '<span class="line-badge badge-ko">KO</span><span>中河原→</span>'
+     + '<span class="line-badge badge-ko">KO</span><span>' + esc(train.origin || '中河原') + '→</span>'
      + '<span class="line-badge badge-s">S</span><span>本八幡</span>'
      + (express ? '<span class="express-badge">急行に乗換可</span>' : '')
      + '</div>';
@@ -525,10 +525,98 @@ window.addEventListener('pageshow', function (ev) {
   var table=(day===0||day===6)?HOLIDAY:WEEKDAY;
   var wrap=document.createElement('div');
   wrap.id='allTrains';
+  // 出発駅の切替タブ (中河原発 / 府中発)。府中発は中河原発データの
+  // 府中乗り換え便から組み立てる (特急中心・約10分間隔)
+  var mode='nakagawara', lastByDep=null;
+  var tabs=document.createElement('div');
+  tabs.style.cssText='display:flex;background:#D7E2F2;border-radius:999px;padding:4px;margin:26px 0 2px';
+  function tabBtn(label,m){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=label; b.dataset.mode=m;
+    b.style.cssText='flex:1;border:none;border-radius:999px;padding:10px 0;font-size:17px;font-weight:700;cursor:pointer;background:transparent;color:#002D64';
+    b.onclick=function(){ setMode(m); };
+    tabs.appendChild(b);
+    return b;
+  }
+  var tabN=tabBtn('中河原発','nakagawara');
+  var tabF=tabBtn('府中発 🍺','fuchu');
+  function paintTabs(){
+    [[tabN,'nakagawara'],[tabF,'fuchu']].forEach(function(x){
+      var on=mode===x[1];
+      x[0].style.background=on?'#002D64':'transparent';
+      x[0].style.color=on?'#fff':'#002D64';
+    });
+  }
+  function setMode(m){
+    if(mode===m) return;
+    mode=m; paintTabs();
+    renderAll(lastByDep,true);
+  }
+  paintTabs();
+  document.body.appendChild(tabs);
   document.body.appendChild(wrap);
   var footer=document.getElementById('pageFooter'); if(footer) document.body.appendChild(footer);
 
-  function renderAll(trainsByDep){
+  function fuchuTrains(){
+    if(!lastByDep) return null;
+    var seen={}, out=[];
+    Object.keys(lastByDep).sort().forEach(function(k){
+      var train=lastByDep[k];
+      if(!train.legs) return;
+      for(var i=0;i<train.legs.length;i++){
+        if(train.legs[i].from==='府中'){
+          var legs=train.legs.slice(i);
+          var cand={origin:'府中',dep:legs[0].dep,arr:train.arr,
+                    transfers:legs.length-1,legs:legs};
+          if(!seen[cand.dep] || cand.arr<seen[cand.dep].arr) seen[cand.dep]=cand;
+          break;
+        }
+      }
+    });
+    Object.keys(seen).sort().forEach(function(k){ out.push(seen[k]); });
+    return out;
+  }
+  function renderFuchu(forceJump){
+    wrap.innerHTML='';
+    var trains=fuchuTrains();
+    if(!trains || !trains.length){
+      wrap.innerHTML='<div class="divider"></div><div class="meta">府中発の便を取得中…</div>';
+      return;
+    }
+    var target=null,lastBlock=null,curHour=null,section=null,first=true;
+    trains.forEach(function(train){
+      var h=parseInt(train.dep.split(':')[0],10);
+      if(h!==curHour){
+        curHour=h;
+        var row=document.createElement('div');
+        row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:16px 20px 0';
+        first=false;
+        var head=document.createElement('div');
+        head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
+        head.textContent=h+'時台';
+        row.appendChild(head);
+        section=document.createElement('section');
+        section.appendChild(row);
+        wrap.appendChild(section);
+      }
+      var block=document.createElement('div');
+      block.innerHTML='<div class="divider"></div>'+trainHtml(train,false);
+      var dep=new Date(now);
+      var hm=train.dep.split(':'); dep.setHours(+hm[0],+hm[1],0,0);
+      if(!target && dep>=new Date()) target=block;
+      lastBlock=block;
+      section.appendChild(block);
+    });
+    restoreSent();
+    if(!target) target=lastBlock;
+    if(target && (forceJump || !window.__userScrolled)){
+      var y=target.getBoundingClientRect().top+window.scrollY-150;
+      window.scrollTo(0,Math.max(0,y));
+    }
+  }
+  function renderAll(trainsByDep,forceJump){
+    if(trainsByDep) lastByDep=trainsByDep;
+    if(mode==='fuchu'){ renderFuchu(forceJump); return; }
     var target=null,lastBlock=null;
     wrap.innerHTML='';
     [16,17,18,19,20].forEach(function(h){
@@ -564,7 +652,7 @@ window.addEventListener('pageshow', function (ev) {
     // 読み込みのたびに今の時間帯 (次の便) へジャンプする。
     // ただし本人が自分でスクロールしたら、もう動かさない
     if(!target) target=lastBlock; // 全便過ぎていたら最後の時間帯へ
-    if(target && !window.__userScrolled){
+    if(target && (forceJump || !window.__userScrolled)){
       var y=target.getBoundingClientRect().top+window.scrollY-150;
       window.scrollTo(0,Math.max(0,y));
     }
