@@ -481,18 +481,15 @@ setTimeout(checkTimetable, 4000);
   } else if (location.hash.length > 1) {
     try { snap = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
   }
-  var nav = (performance.getEntriesByType &&
-             performance.getEntriesByType('navigation')[0]) || {};
-  if (nav.type === 'reload') {
-    // 下スワイプ更新: まず固定表示を出してから最新を取りに行く
-    if (snap) adopt(snap);
-    fetchLatest();
-  } else if (snap && snap.trains) {
-    adopt(snap);
-  } else {
-    fetchLatest();
-  }
+  // まず渡された／保存済みの表示を出してから、開くたび裏で最新を取りに行く
+  // (右上の更新時刻と運行情報も最新に進めるため)
+  if (snap && snap.trains) adopt(snap);
+  fetchLatest();
 })();
+// ホームアイコン等から戻ってページが復元された時も最新を取りに行く
+window.addEventListener('pageshow', function (ev) {
+  if (ev.persisted) fetchLatest();
+});
 
 // 16時台〜20時台の全便一覧（既存の形で30件）
 // 到着・乗換・経路はサーバー (file=trainall) が便ごとにYahoo乗換案内で取った実データを使う。
