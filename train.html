@@ -570,7 +570,7 @@ window.addEventListener('pageshow', function (ev) {
     var list=(day===0||day===6)?FUCHU_DATA.holiday:FUCHU_DATA.weekday;
     return list.map(function(r){ var c=Object.assign({},r); c.origin='府中'; return c; });
   }
-  function renderFuchu  function renderFuchu(forceJump){
+  function renderFuchu(forceJump){
     wrap.innerHTML='';
     var trains=fuchuTrains();
     if(!trains || !trains.length){
