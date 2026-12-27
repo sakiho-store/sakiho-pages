@@ -81,8 +81,9 @@
   .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
   #confirmYes { background: #06C755; color: #fff; }
   #confirmNo { background: #EEF1F5; color: #333; }
-  .emoji-row { display: flex; justify-content: space-between; margin-top: 16px; }
-  .emoji-row button { border: none; background: #F7F8FA; border-radius: 10px; font-size: 21px; padding: 5px 3px; cursor: pointer; }
+  .emoji-row { display: flex; justify-content: space-between; margin-top: 18px; position: relative; background: #F2F7FF; border: 2px solid #B9D2F2; border-radius: 16px; padding: 10px 8px; }
+  .emoji-row::before { content: ''; position: absolute; top: -11px; right: 52px; width: 16px; height: 16px; background: #F2F7FF; border-left: 2px solid #B9D2F2; border-top: 2px solid #B9D2F2; transform: rotate(45deg); }
+  .emoji-row button { border: none; background: #FFFFFF; border-radius: 10px; font-size: 21px; padding: 5px 3px; cursor: pointer; }
   .emoji-row button.sel { background: #D9F5E3; outline: 2px solid #06C755; }
   .route-chain { font-size: 15px; color: #777; margin-top: 3px; }
   .route-chain .express-seg { color: #D32F2F; font-weight: 700; font-size: 16px; }
