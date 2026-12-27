@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="train_icon_white.png">
 <style>
   * { box-sizing: border-box; }
-  /* ヘッダー高さの正: 上余白18 + バッヂ列52 (pill34 + gap3 + 更新時刻15) + 下余白10 = 80px。
+  /* ヘッダー高さの正: 上余白18 + アイコン60 + 下余白10 = 88px。
      中身の高さを全て固定値にしてあるので、更新時刻が空でもバッヂの文字が変わっても
      ヘッダー高さは変わらない。
      sticky見出しは他ページ (today/tobuy等) と同じ方式: 見出し行自体は
@@ -15,10 +15,10 @@
      padding-top:16px を持たせてバッヂをヘッダー下辺の4px下に置く。
      その4pxは行の背景色で埋まるので、スクロール中の本文が透ける隙間には
      ならず、バッヂがヘッダーに隠れることもない。 */
-  :root{--head-h:calc(96px + env(safe-area-inset-top))}
+  :root{--head-h:calc(88px + env(safe-area-inset-top))}
   body{--bg:#E8EEF8;--icon-bg:#D7E2F2;--accent:#002D64;--pill-bg:linear-gradient(135deg,#80C241,#4E8A1E)}
   body {
-    margin: 0; padding: calc(var(--head-h) + 20px) 20px 28px;
+    margin: 0; padding: calc(var(--head-h) - 12px) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
     color: #222; background: var(--bg);
     max-width: 520px; margin-left: auto; margin-right: auto;
@@ -38,12 +38,12 @@
 .head .pill.unknown{background:#888}
   .delay-banner {
     background: #D32F2F; color: #fff; font-weight: 700; font-size: 16px;
-    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
+    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 26px;
   }
   .timetable-banner {
     display: block; width: 100%; border: none; cursor: pointer;
     background: #E67E00; color: #fff; font-weight: 700; font-size: 16px;
-    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 10px;
+    text-align: center; border-radius: 10px; padding: 10px 6px; margin-top: 26px;
   }
   .timetable-banner.done { background: #4E8A1E; }
   .divider { height: 12px; }
@@ -533,7 +533,7 @@ window.addEventListener('pageshow', function (ev) {
     wrap.innerHTML='';
     [16,17,18,19,20].forEach(function(h){
       var row=document.createElement('div');
-      row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:20px -20px 6px;padding:16px 20px 0';
+      row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:'+(h===16?'0':'20px')+' -20px 6px;padding:16px 20px 0';
       var head=document.createElement('div');
       head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
       head.textContent=h+'時台';
