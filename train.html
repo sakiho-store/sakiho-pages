@@ -15,7 +15,7 @@
      padding-top:16px を持たせてバッヂをヘッダー下辺の4px下に置く。
      その4pxは行の背景色で埋まるので、スクロール中の本文が透ける隙間には
      ならず、バッヂがヘッダーに隠れることもない。 */
-  :root{--head-h:calc(80px + env(safe-area-inset-top))}
+  :root{--head-h:calc(96px + env(safe-area-inset-top))}
   body{--bg:#E8EEF8;--icon-bg:#D7E2F2;--accent:#002D64;--pill-bg:linear-gradient(135deg,#80C241,#4E8A1E)}
   body {
     margin: 0; padding: calc(var(--head-h) + 20px) 20px 28px;
@@ -26,10 +26,10 @@
   }
 /* ===== 共通ヘッダー（6ページ共通・同一内容。色は body の変数で切替） ===== */
 .head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:12px;height:var(--head-h);padding:calc(18px + env(safe-area-inset-top)) 20px 10px;background:var(--bg)}
-.head .icon{width:44px;height:44px;border-radius:12px;background:var(--icon-bg);text-align:center;line-height:44px;font-size:22px;flex:none;overflow:hidden}
+.head .icon{width:60px;height:60px;border-radius:14px;background:var(--icon-bg);text-align:center;line-height:60px;font-size:22px;flex:none;overflow:hidden}
 .head .icon img{width:100%;height:100%;display:block}
-.head h1{margin:6px 0 0;font-size:26px;line-height:32px;color:var(--accent);white-space:nowrap}
-.head .badgecol{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.head h1{margin:14px 0 0;font-size:26px;line-height:32px;color:var(--accent);white-space:nowrap}
+.head .badgecol{margin-top:4px;margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
 .head .pill{background:var(--pill-bg);color:#fff;font-weight:700;font-size:17px;line-height:22px;height:34px;border-radius:18px;padding:6px 18px;white-space:nowrap;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
 .head .upd{color:#999;font-size:12px;line-height:15px;height:15px;white-space:nowrap}
 /* ===== /共通ヘッダー ===== */
