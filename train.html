@@ -16,7 +16,7 @@
      その4pxは行の背景色で埋まるので、スクロール中の本文が透ける隙間には
      ならず、バッヂがヘッダーに隠れることもない。 */
   :root{--head-h:calc(80px + env(safe-area-inset-top))}
-  body{--bg:#fff;--icon-bg:#FCE4F1;--accent:#00418E;--pill-bg:linear-gradient(135deg,#80C241,#4E8A1E)}
+  body{--bg:#E8EEF8;--icon-bg:#D7E2F2;--accent:#002D64;--pill-bg:linear-gradient(135deg,#80C241,#4E8A1E)}
   body {
     margin: 0; padding: calc(var(--head-h) + 20px) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -48,7 +48,7 @@
   .divider { height: 12px; }
   .route-head {
     display: flex; align-items: center; gap: 5px;
-    font-size: 22px; font-weight: 700; color: #00418E;
+    font-size: 22px; font-weight: 700; color: #002D64;
   }
   .line-badge {
     display: inline-flex; align-items: center; justify-content: center;
@@ -61,7 +61,7 @@
     font-size: 13px; font-weight: 700; color: #fff; background: #E6007E;
     border-radius: 999px; padding: 3px 12px; margin-left: 5px; white-space: nowrap;
   }
-  .time-line { font-size: 22px; font-weight: 700; color: #00418E; margin-top: 3px; }
+  .time-line { font-size: 22px; font-weight: 700; color: #002D64; margin-top: 3px; }
   .meta { font-size: 13px; color: #777; margin-top: 3px; }
   .line-btn {
     display: block; width: 100%; margin-top: 12px; padding: 12px;
@@ -69,8 +69,8 @@
     font-size: 15.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .line-btn.sent { background: #BDBDBD; }
-  .train-card { cursor: pointer; background: #FFFFFF; border: 2px solid #E3E8F0; border-radius: 16px; padding: 14px 16px; margin: 0 -16px; box-shadow: 0 3px 0 #D5DCE8, 0 6px 14px rgba(0,65,142,.08); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
-  .train-card:active { transform: translateY(3px); box-shadow: 0 0 0 #D5DCE8, 0 2px 6px rgba(0,65,142,.08); }
+  .train-card { cursor: pointer; background: #FFFFFF; border: 2px solid #B9C8E0; border-radius: 16px; padding: 14px 16px; margin: 0 -16px; box-shadow: 0 3px 0 #A9BCD8, 0 6px 14px rgba(0,45,100,.12); transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
+  .train-card:active { transform: translateY(3px); box-shadow: 0 0 0 #A9BCD8, 0 2px 6px rgba(0,45,100,.12); }
   .sent-label { display: none; margin-top: 8px; font-size: 14px; font-weight: 700; color: #888; }
   .train-card.sent .sent-label { display: block; }
   #confirmOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
@@ -108,16 +108,16 @@
   .status-delayed { color: #D32F2F; }
   .status-unknown { color: #888; }
   .status-links { text-align: center; font-size: 13px; margin-top: 8px; }
-  .status-links a { color: #00418E; margin: 0 8px; }
+  .status-links a { color: #002D64; margin: 0 8px; }
   button.refresh {
     display: block; width: 100%; margin-top: 16px; padding: 13px;
-    border: none; border-radius: 12px; background: #00418E; color: #fff;
+    border: none; border-radius: 12px; background: #002D64; color: #fff;
     font-size: 16px; font-weight: 700; cursor: pointer;
   }
   button.refresh:disabled { background: #9db8d6; }
   .note { text-align: center; font-size: 12px; color: #888; margin-top: 8px; }
   .prev-link { text-align: center; font-size: 13px; margin-top: 14px; }
-  .prev-link a { color: #00418E; }
+  .prev-link a { color: #002D64; }
   .error { color: #D32F2F; font-size: 14px; line-height: 1.8; }
 </style>
 </head>
@@ -494,7 +494,7 @@ setTimeout(checkTimetable, 4000);
       var row=document.createElement('div');
       row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:20px -20px 6px;padding:16px 20px 0';
       var head=document.createElement('div');
-      head.style.cssText='display:inline-block;background:linear-gradient(135deg,#F9A8C9,#E6007E);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
+      head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
       head.textContent=h+'時台';
       row.appendChild(head);
       var section=document.createElement('section');
