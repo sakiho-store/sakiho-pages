@@ -76,13 +76,19 @@
   .train-card.sent .sent-label { display: block; }
   #confirmOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
   #confirmOverlay.open { display: flex; }
-  .confirm-box { background: #fff; border-radius: 20px; padding: 24px 20px 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+  .confirm-box { position: relative; background: #fff; border-radius: 20px; padding: 24px 20px 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
   .confirm-msg { font-size: 22px; font-weight: 700; color: #222; line-height: 1.5; }
   .confirm-sub { font-size: 14px; color: #666; margin-top: 8px; }
   .confirm-btns { display: flex; gap: 12px; margin-top: 20px; }
   .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
   #confirmYes { background: #06C755; color: #fff; }
   #confirmNo { background: #EEF1F5; color: #333; }
+  #confirmClose { display: none; position: absolute; top: 10px; left: 10px; width: 34px; height: 34px; border: none; border-radius: 50%; background: #EEF1F5; color: #555; font-size: 16px; font-weight: 700; cursor: pointer; line-height: 1; }
+  #confirmSentBadge { display: none; margin-top: 20px; padding: 14px; border-radius: 14px; background: #06C755; color: #fff; font-size: 17px; font-weight: 700; }
+  .confirm-box.sent #confirmClose { display: block; }
+  .confirm-box.sent #confirmSentBadge { display: block; }
+  .confirm-box.sent .confirm-btns { display: none; }
+  .confirm-box.sent .emoji-wrap { pointer-events: none; }
   .emoji-wrap { display: flex; align-items: center; gap: 4px; margin-top: 18px; position: relative; background: #F2F7FF; border: 2px solid #B9D2F2; border-radius: 16px; padding: 6px; box-sizing: border-box; }
   .emoji-wrap::before { content: ''; position: absolute; top: -11px; left: var(--tail-left, calc(100% - 52px)); transition: left .2s; width: 16px; height: 16px; background: #F2F7FF; border-left: 2px solid #B9D2F2; border-top: 2px solid #B9D2F2; transform: rotate(45deg); }
   .emoji-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px; scroll-behavior: smooth; scrollbar-width: none; flex: 1; min-width: 0; }
@@ -192,18 +198,35 @@ function sentKey(text) {
   return 'homeSent_' + d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate() + '_' + text;
 }
 var pendingHome = null;
+function sentRecord(text) {
+  try {
+    var v = localStorage.getItem(sentKey(text));
+    if (v) return { emoji: v.slice(1) };
+  } catch (e) {}
+  return null;
+}
+function setConfirmSentUI(sent) {
+  document.getElementById('confirmBox').classList.toggle('sent', !!sent);
+  document.getElementById('confirmSub').textContent = sent
+    ? '万里子にLINEを送りました'
+    : 'この内容で万里子にLINEを送りますか？';
+}
 function confirmHomeContact(card) {
   var text = card.getAttribute('data-home-text');
   var url = card.getAttribute('data-home-url');
   if (!text || !url) return;
-  pendingHome = { card: card, url: url, text: text, emoji: '' };
+  var rec = sentRecord(text);
+  pendingHome = { card: card, url: url, text: text, emoji: rec ? rec.emoji : '', sent: !!rec };
+  setConfirmSentUI(pendingHome.sent);
   setConfirmMsg();
   var row = document.getElementById('emojiRow');
   row.innerHTML = '';
   ['😄','😊','🥱','😩','😅','🙏','😷','🥶','🥵','🍚','😂','🤧','😴','☔','🍺'].forEach(function(e) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = e;
+    if (pendingHome.emoji === e) b.classList.add('sel');
     b.onclick = function() {
+      if (pendingHome.sent) return;
       var was = pendingHome.emoji === e;
       pendingHome.emoji = was ? '' : e;
       row.querySelectorAll('button').forEach(function(x){ x.classList.remove('sel'); });
@@ -241,11 +264,12 @@ function closeConfirm() {
   pendingHome = null;
 }
 function doSendHome() {
-  if (!pendingHome) return;
+  if (!pendingHome || pendingHome.sent) return;
   var p = pendingHome;
-  closeConfirm();
+  p.sent = true;
+  setConfirmSentUI(true);
   p.card.classList.add('sent');
-  try { localStorage.setItem(sentKey(p.text), '1'); } catch (e) {}
+  try { localStorage.setItem(sentKey(p.text), '1' + p.emoji); } catch (e) {}
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
 }
@@ -577,14 +601,16 @@ window.addEventListener('pageshow', function (ev) {
 })();
 </script>
 <div id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
-  <div class="confirm-box">
+  <div class="confirm-box" id="confirmBox">
+    <button id="confirmClose" onclick="closeConfirm()">✖︎</button>
     <div class="confirm-msg" id="confirmMsg"></div>
     <div class="emoji-wrap" id="emojiWrap">
       <button type="button" class="emoji-arrow" onclick="scrollEmoji(-1)">◀︎</button>
       <div class="emoji-row" id="emojiRow"></div>
       <button type="button" class="emoji-arrow" onclick="scrollEmoji(1)">▶︎</button>
     </div>
-    <div class="confirm-sub">この内容で万里子にLINEを送りますか？</div>
+    <div class="confirm-sub" id="confirmSub">この内容で万里子にLINEを送りますか？</div>
+    <div id="confirmSentBadge">✔︎ 送信済み</div>
     <div class="confirm-btns">
       <button id="confirmNo" onclick="closeConfirm()">いいえ</button>
       <button id="confirmYes" onclick="doSendHome()">はい</button>
