@@ -546,8 +546,10 @@ window.addEventListener('pageshow', function (ev) {
   // 出発駅の切替タブ (中河原発 / 府中発)。府中発は中河原発データの
   // 府中乗り換え便から組み立てる (特急中心・約10分間隔)
   var mode='nakagawara', lastByDep=null;
+  var tabsWrap=document.createElement('div');
+  tabsWrap.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:0 -20px 2px;padding:16px 20px 8px';
   var tabs=document.createElement('div');
-  tabs.style.cssText='display:flex;background:#D7E2F2;border-radius:999px;padding:4px;margin:26px 0 2px';
+  tabs.style.cssText='display:flex;background:#D7E2F2;border-radius:999px;padding:4px;margin:0';
   function tabBtn(label,m){
     var b=document.createElement('button');
     b.type='button'; b.textContent=label; b.dataset.mode=m;
@@ -571,7 +573,8 @@ window.addEventListener('pageshow', function (ev) {
     renderAll(lastByDep,true);
   }
   paintTabs();
-  document.body.appendChild(tabs);
+  tabsWrap.appendChild(tabs);
+  document.body.appendChild(tabsWrap);
   document.body.appendChild(wrap);
   var footer=document.getElementById('pageFooter'); if(footer) document.body.appendChild(footer);
 
@@ -589,32 +592,13 @@ window.addEventListener('pageshow', function (ev) {
       wrap.innerHTML='<div class="divider"></div><div class="meta">府中発の便を取得中…</div>';
       return;
     }
-    var lastTrain=trains[trains.length-1];
-    var banner=document.createElement('div');
-    banner.id='lastTrainBanner';
-    banner.style.cssText='margin:14px 0 2px;padding:12px 16px;border-radius:14px;background:#002D64;color:#fff;font-size:17px;font-weight:700;text-align:center';
-    wrap.appendChild(banner);
-    function paintBanner(){
-      var hm=lastTrain.dep.split(':');
-      var last=new Date(); last.setHours(+hm[0],+hm[1],0,0);
-      var diff=Math.round((last-new Date())/60000);
-      if(diff<0){ banner.style.background='#D32F2F'; banner.textContent='⚠️ 府中発の終電（'+lastTrain.dep+'発）は終わりました'; }
-      else if(diff<=60){ banner.style.background='#D32F2F'; banner.textContent='⚠️ 終電 '+lastTrain.dep+'発まであと'+diff+'分'; }
-      else banner.textContent='終電は府中 '+lastTrain.dep+'発 → 本八幡 '+lastTrain.arr+'着（あと'+Math.floor(diff/60)+'時間'+(diff%60)+'分）';
-    }
-    paintBanner();
-    if(window.__lastTrainTimer) clearInterval(window.__lastTrainTimer);
-    window.__lastTrainTimer=setInterval(function(){
-      if(!document.getElementById('lastTrainBanner')){ clearInterval(window.__lastTrainTimer); return; }
-      paintBanner();
-    },30000);
     var target=null,lastBlock=null,curHour=null,section=null,first=true;
     trains.forEach(function(train){
       var h=parseInt(train.dep.split(':')[0],10);
       if(h!==curHour){
         curHour=h;
         var row=document.createElement('div');
-        row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:16px 20px 0';
+        row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:3;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:16px 20px 0';
         first=false;
         var head=document.createElement('div');
         head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
@@ -646,7 +630,7 @@ window.addEventListener('pageshow', function (ev) {
     wrap.innerHTML='';
     [16,17,18,19,20].forEach(function(h){
       var row=document.createElement('div');
-      row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:'+(h===16?'0':'20px')+' -20px 6px;padding:16px 20px 0';
+      row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:3;background:var(--bg);margin:'+(h===16?'0':'20px')+' -20px 6px;padding:16px 20px 0';
       var head=document.createElement('div');
       head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
       head.textContent=h+'時台';
