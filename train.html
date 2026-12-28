@@ -503,13 +503,13 @@ window.addEventListener('pageshow', function (ev) {
   // 府中乗り換え便から組み立てる (特急中心・約10分間隔)
   var mode='nakagawara', lastByDep=null;
   var tabsWrap=document.createElement('div');
-  tabsWrap.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:0 -20px 2px;padding:16px 20px 8px';
+  tabsWrap.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:4;background:var(--bg);margin:0 -20px 2px;padding:16px 20px 4px';
   var tabs=document.createElement('div');
   tabs.style.cssText='display:flex;background:#D7E2F2;border-radius:999px;padding:4px;margin:0';
   function tabBtn(label,m){
     var b=document.createElement('button');
     b.type='button'; b.textContent=label; b.dataset.mode=m;
-    b.style.cssText='flex:1;border:none;border-radius:999px;padding:10px 0;font-size:17px;font-weight:700;cursor:pointer;background:transparent;color:#002D64';
+    b.style.cssText='flex:1;border:none;border-radius:999px;height:44px;padding:0;font-size:17px;line-height:44px;font-weight:700;cursor:pointer;background:transparent;color:#002D64';
     b.onclick=function(){ setMode(m); };
     tabs.appendChild(b);
     return b;
@@ -554,10 +554,10 @@ window.addEventListener('pageshow', function (ev) {
       if(h!==curHour){
         curHour=h;
         var row=document.createElement('div');
-        row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:3;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:16px 20px 0';
+        row.style.cssText='position:sticky;top:calc(var(--head-h) + 60px);z-index:3;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:4px 20px 0';
         first=false;
         var head=document.createElement('div');
-        head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
+        head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;line-height:28px;border-radius:999px;padding:10px 28px';
         head.textContent=h+'時台';
         row.appendChild(head);
         section=document.createElement('section');
@@ -575,7 +575,7 @@ window.addEventListener('pageshow', function (ev) {
     restoreSent();
     if(!target) target=lastBlock;
     if(target && (forceJump || !window.__userScrolled)){
-      var y=target.getBoundingClientRect().top+window.scrollY-150;
+      var y=target.getBoundingClientRect().top+window.scrollY-200;
       window.scrollTo(0,Math.max(0,y));
     }
   }
@@ -586,9 +586,9 @@ window.addEventListener('pageshow', function (ev) {
     wrap.innerHTML='';
     [16,17,18,19,20].forEach(function(h){
       var row=document.createElement('div');
-      row.style.cssText='position:sticky;top:calc(var(--head-h) - 12px);z-index:3;background:var(--bg);margin:'+(h===16?'0':'20px')+' -20px 6px;padding:16px 20px 0';
+      row.style.cssText='position:sticky;top:calc(var(--head-h) + 60px);z-index:3;background:var(--bg);margin:'+(h===16?'0':'20px')+' -20px 6px;padding:4px 20px 0';
       var head=document.createElement('div');
-      head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;border-radius:999px;padding:10px 28px';
+      head.style.cssText='display:inline-block;background:linear-gradient(135deg,#2E5FA3,#002D64);color:#fff;font-weight:800;font-size:24px;line-height:28px;border-radius:999px;padding:10px 28px';
       head.textContent=h+'時台';
       row.appendChild(head);
       var section=document.createElement('section');
@@ -618,7 +618,7 @@ window.addEventListener('pageshow', function (ev) {
     // ただし本人が自分でスクロールしたら、もう動かさない
     if(!target) target=lastBlock; // 全便過ぎていたら最後の時間帯へ
     if(target && (forceJump || !window.__userScrolled)){
-      var y=target.getBoundingClientRect().top+window.scrollY-150;
+      var y=target.getBoundingClientRect().top+window.scrollY-200;
       window.scrollTo(0,Math.max(0,y));
     }
   }
