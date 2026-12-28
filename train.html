@@ -228,7 +228,7 @@ function confirmHomeContact(card) {
   setConfirmMsg();
   var row = document.getElementById('emojiRow');
   row.innerHTML = '';
-  ['😩','😊','🥱','😅','🙏','🍚','☔','🍺'].forEach(function(e) {
+  ['😊','😩','🥱','😅','🙏','🍚','☔','🍺'].forEach(function(e) {
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = e;
     if (pendingHome.emoji === e) b.classList.add('sel');
