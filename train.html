@@ -83,7 +83,8 @@
   #confirmOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
   #confirmOverlay.open { display: flex; }
   .confirm-box { position: relative; background: #fff; border-radius: 20px; padding: 24px 20px 16px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
-  .confirm-msg { font-size: 22px; font-weight: 700; color: #222; line-height: 1.5; }
+  .confirm-msg { position: relative; display: inline-block; background: #8DE969; color: #111; font-size: 21px; font-weight: 700; line-height: 1.35; padding: 12px 20px; border-radius: 22px; text-align: left; }
+  .confirm-msg::after { content: ''; position: absolute; top: 6px; right: -7px; width: 16px; height: 16px; background: #8DE969; border-radius: 0 0 0 14px; transform: rotate(38deg) skewX(-28deg); }
   .confirm-sub { font-size: 14px; color: #666; margin-top: 8px; }
   .confirm-btns { display: flex; gap: 12px; margin-top: 20px; }
   .confirm-btns button { flex: 1; padding: 14px; border: none; border-radius: 14px; font-size: 17px; font-weight: 700; cursor: pointer; }
@@ -215,8 +216,8 @@ function sentRecord(text) {
 function setConfirmSentUI(sent) {
   document.getElementById('confirmBox').classList.toggle('sent', !!sent);
   document.getElementById('confirmSub').textContent = sent
-    ? '万里子にLINEを送りました'
-    : 'この内容で万里子にLINEを送りますか？';
+    ? '万里子さんにLINEを送りました'
+    : 'この内容で万里子さんにLINEを送りますか？';
 }
 function confirmHomeContact(card) {
   var text = card.getAttribute('data-home-text');
@@ -247,7 +248,7 @@ function confirmHomeContact(card) {
 }
 function setConfirmMsg() {
   document.getElementById('confirmMsg').innerHTML =
-    '「' + esc(pendingHome.text) + '<span id="confirmEmoji">' + esc(pendingHome.emoji) + '</span>」';
+    esc(pendingHome.text) + '<span id="confirmEmoji">' + esc(pendingHome.emoji) + '</span>';
   positionEmojiTail();
 }
 function positionEmojiTail() {
@@ -721,7 +722,7 @@ window.addEventListener('pageshow', function (ev) {
     <div class="emoji-wrap" id="emojiWrap">
       <div class="emoji-row" id="emojiRow"></div>
     </div>
-    <div class="confirm-sub" id="confirmSub">この内容で万里子にLINEを送りますか？</div>
+    <div class="confirm-sub" id="confirmSub">この内容で万里子さんにLINEを送りますか？</div>
     <div id="confirmSentBadge">✔︎ 送信済み</div>
     <div class="confirm-btns">
       <button id="confirmNo" onclick="closeConfirm()">いいえ</button>
