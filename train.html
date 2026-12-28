@@ -17,15 +17,15 @@
      ならず、バッヂがヘッダーに隠れることもない。 */
   :root{--head-h:calc(88px + env(safe-area-inset-top))}
   body{--bg:#E8EEF8;--icon-bg:#D7E2F2;--accent:#002D64;--pill-bg:linear-gradient(135deg,#80C241,#4E8A1E)}
-  body.fuchu{--bg:#FFF8E1;--icon-bg:#F7E7B4;--accent:#8D6E00}
-  body.fuchu .route-head,body.fuchu .time-line{color:#8D6E00}
-  body.fuchu .train-card{border-color:#E3C878;box-shadow:0 3px 0 #D9BE6A,0 6px 14px rgba(141,110,0,.14)}
-  body.fuchu .train-card:active{box-shadow:0 0 0 #D9BE6A,0 2px 6px rgba(141,110,0,.14)}
+  body.fuchu{--bg:#E0F2F1;--icon-bg:#B2DFDB;--accent:#00695C}
+  body.fuchu .route-head,body.fuchu .time-line{color:#00695C}
+  body.fuchu .train-card{border-color:#80CBC4;box-shadow:0 3px 0 #5FB3AB,0 6px 14px rgba(0,105,92,.14)}
+  body.fuchu .train-card:active{box-shadow:0 0 0 #5FB3AB,0 2px 6px rgba(0,105,92,.14)}
   body.fuchu .train-card.last-train{border-color:#D32F2F}
-  body.fuchu .status-links a,body.fuchu .prev-link a{color:#8D6E00}
-  body.fuchu button.refresh,body.fuchu #pullRefresh{background:#8D6E00}
-  body.fuchu .emoji-wrap{background:#FFF6D8;border-color:#E3C878}
-  body.fuchu .emoji-wrap::before{background:#FFF6D8;border-left-color:#E3C878;border-top-color:#E3C878}
+  body.fuchu .status-links a,body.fuchu .prev-link a{color:#00695C}
+  body.fuchu button.refresh,body.fuchu #pullRefresh{background:#00695C}
+  body.fuchu .emoji-wrap{background:#E6F5F3;border-color:#80CBC4}
+  body.fuchu .emoji-wrap::before{background:#E6F5F3;border-left-color:#80CBC4;border-top-color:#80CBC4}
   body {
     margin: 0; padding: calc(var(--head-h) - 12px) 20px 28px;
     font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -531,8 +531,8 @@ window.addEventListener('pageshow', function (ev) {
   var tabF=tabBtn('府中発 🍺','fuchu');
   function paintTabs(){
     document.body.classList.toggle('fuchu',mode==='fuchu');
-    tabs.style.background=mode==='fuchu'?'#F7E7B4':'#D7E2F2';
-    [[tabN,'nakagawara','#002D64'],[tabF,'fuchu','#8D6E00']].forEach(function(x){
+    tabs.style.background=mode==='fuchu'?'#B2DFDB':'#D7E2F2';
+    [[tabN,'nakagawara','#002D64'],[tabF,'fuchu','#00695C']].forEach(function(x){
       var on=mode===x[1];
       x[0].style.background=on?x[2]:'transparent';
       x[0].style.color=on?'#fff':x[2];
@@ -572,7 +572,7 @@ window.addEventListener('pageshow', function (ev) {
         row.style.cssText='position:sticky;top:calc(var(--head-h) + 60px);z-index:3;background:var(--bg);margin:'+(first?'0':'20px')+' -20px 6px;padding:4px 20px 0';
         first=false;
         var head=document.createElement('div');
-        head.style.cssText='display:inline-block;background:linear-gradient(135deg,#B8860B,#8D6E00);color:#fff;font-weight:800;font-size:24px;line-height:28px;border-radius:999px;padding:10px 28px';
+        head.style.cssText='display:inline-block;background:linear-gradient(135deg,#00897B,#00695C);color:#fff;font-weight:800;font-size:24px;line-height:28px;border-radius:999px;padding:10px 28px';
         head.textContent=h+'時台';
         row.appendChild(head);
         section=document.createElement('section');
