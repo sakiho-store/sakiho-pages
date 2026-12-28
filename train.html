@@ -123,9 +123,13 @@
   .prev-link { text-align: center; font-size: 13px; margin-top: 14px; }
   .prev-link a { color: #002D64; }
   .error { color: #D32F2F; font-size: 14px; line-height: 1.8; }
+
+  #pullRefresh { position: fixed; top: calc(var(--head-h) + 8px); left: 50%; transform: translate(-50%,-16px); z-index: 60; background: #002D64; color: #fff; font-size: 14px; font-weight: 700; padding: 8px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; white-space: nowrap; }
+  #pullRefresh.show { opacity: 1; transform: translate(-50%,0); }
 </style>
 </head>
 <body>
+<div id="pullRefresh">離すと更新</div>
 <header class="head">
   <div class="icon" aria-hidden="true"><img src="train_icon_white.png" alt=""></div>
   <h1>帰宅連絡</h1>
@@ -651,6 +655,29 @@ window.addEventListener('pageshow', function (ev) {
       var metas=wrap.querySelectorAll('.meta');
       for(var i=0;i<metas.length;i++) metas[i].textContent='到着・経路を取得できませんでした';
     });
+})();
+
+// 下スワイプで最新版に更新（キャッシュを避けて読み直す）
+(function(){
+  var startY=null,startX=null,ready=false;
+  var el=document.getElementById('pullRefresh');
+  document.addEventListener('touchstart',function(e){
+    if(window.scrollY>0||e.touches.length!==1){startY=null;return;}
+    startY=e.touches[0].clientY; startX=e.touches[0].clientX; ready=false;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(startY===null)return;
+    var dy=e.touches[0].clientY-startY, dx=Math.abs(e.touches[0].clientX-startX);
+    if(dy>70&&dy>dx*1.5){ready=true;el.textContent='離すと更新';el.classList.add('show');}
+    else{ready=false;el.classList.remove('show');}
+  },{passive:true});
+  document.addEventListener('touchend',function(){
+    if(startY!==null&&ready){
+      el.textContent='更新中…'; el.classList.add('show');
+      location.href=location.pathname+'?v='+Date.now();
+    } else { el.classList.remove('show'); }
+    startY=null; ready=false;
+  },{passive:true});
 })();
 </script>
 <div id="confirmOverlay" onclick="if(event.target===this)closeConfirm()">
