@@ -302,7 +302,7 @@ function restoreSent() {
 }
 
 function isExpressLeg(leg) {
-  return leg && leg.type === '急行' && leg.dest === '本八幡';
+  return false; // 都営急行は新宿から各駅停車のためバッヂ廃止
 }
 
 function routeChainHtml(train) {
