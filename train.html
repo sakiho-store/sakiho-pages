@@ -278,8 +278,18 @@ function doSendHome() {
   setConfirmSentUI(true);
   p.card.classList.add('sent');
   try { localStorage.setItem(sentKey(p.text), '1' + p.emoji); } catch (e) {}
+  try { fetch(EXEC + '?file=homesent&op=set&text=' + encodeURIComponent(p.text) + '&emoji=' + encodeURIComponent(p.emoji), { keepalive: true }); } catch (e) {}
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
+}
+function syncSentFromServer() {
+  fetch(EXEC + '?file=homesent&op=get').then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.ok || !d.sent) return;
+    Object.keys(d.sent).forEach(function(text){
+      try { localStorage.setItem(sentKey(text), '1' + (d.sent[text] || '')); } catch (e) {}
+    });
+    restoreSent();
+  }).catch(function(){});
 }
 function restoreSent() {
   document.querySelectorAll('.train-card').forEach(function(card) {
@@ -652,7 +662,7 @@ window.addEventListener('pageshow', function (ev) {
       lastBlock=block;
       section.appendChild(block);
     });
-    restoreSent();
+    restoreSent(); syncSentFromServer();
     // 読み込みのたびに今の時間帯 (次の便) へジャンプする。
     // ただし本人が自分でスクロールしたら、もう動かさない
     if(!target) target=lastBlock; // 全便過ぎていたら最後の時間帯へ
