@@ -302,7 +302,8 @@ function restoreSent() {
 }
 
 function isExpressLeg(leg) {
-  return false; // 都営急行は新宿から各駅停車のためバッヂ廃止
+  // 笹塚→本八幡が各駅停車（約50分）より明らかに速い急行（約39分、追い抜きあり）だけバッヂを付ける
+  return leg && leg.type === '急行' && leg.dest === '本八幡' && leg.dep && leg.arr && diffMin(leg.dep, leg.arr) <= 45;
 }
 
 function routeChainHtml(train) {
