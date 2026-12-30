@@ -220,10 +220,9 @@ function setConfirmSentUI(sent) {
 }
 function confirmHomeContact(card) {
   var text = card.getAttribute('data-home-text');
-  var url = card.getAttribute('data-home-url');
-  if (!text || !url) return;
+  if (!text) return;
   var rec = sentRecord(text);
-  pendingHome = { card: card, url: url, text: text, emoji: rec ? rec.emoji : '', sent: !!rec };
+  pendingHome = { card: card, text: text, emoji: rec ? rec.emoji : '', sent: !!rec };
   setConfirmSentUI(pendingHome.sent);
   setConfirmMsg();
   var row = document.getElementById('emojiRow');
