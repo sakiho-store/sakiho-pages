@@ -280,8 +280,18 @@ function doSendHome() {
   p.card.classList.add('sent');
   try { localStorage.setItem(sentKey(p.text), '1' + p.emoji); } catch (e) {}
   try { fetch(HOME_EXEC + '?file=homesent&op=set&text=' + encodeURIComponent(p.text) + '&emoji=' + encodeURIComponent(p.emoji), { keepalive: true }); } catch (e) {}
-  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
-    + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
+  fetch(HOME_EXEC + '?file=linehome&text=' + encodeURIComponent(p.text + p.emoji))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d || !d.ok) {
+        location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
+          + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
+      }
+    })
+    .catch(function(){
+      location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
+        + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
+    });
 }
 function syncSentFromServer() {
   fetch(HOME_EXEC + '?file=homesent&op=get').then(function(r){ return r.json(); }).then(function(d){
