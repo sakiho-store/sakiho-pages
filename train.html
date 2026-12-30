@@ -158,6 +158,7 @@
 </div></div>
 
 <script>
+var HOME_EXEC = 'https://script.google.com/macros/s/AKfycbyPIwreWa7H3Xoa3mJHNOil0jr82cjJaL8ScmksTA6M9kXti9culmkx6XlZ4BNlJK5a/exec';
 var EXEC = 'https://script.google.com/macros/s/AKfycbz9a1wOOQgigA3p0k7-FdUhlpqlPEwP5Q_ihrHWExn5WtySSROaSrFswpuHEZyDX-C1Qw/exec';
 var LS_KEY = 'trainSnapshotStoreV1';
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -278,12 +279,12 @@ function doSendHome() {
   setConfirmSentUI(true);
   p.card.classList.add('sent');
   try { localStorage.setItem(sentKey(p.text), '1' + p.emoji); } catch (e) {}
-  try { fetch(EXEC + '?file=homesent&op=set&text=' + encodeURIComponent(p.text) + '&emoji=' + encodeURIComponent(p.emoji), { keepalive: true }); } catch (e) {}
+  try { fetch(HOME_EXEC + '?file=homesent&op=set&text=' + encodeURIComponent(p.text) + '&emoji=' + encodeURIComponent(p.emoji), { keepalive: true }); } catch (e) {}
   location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('帰宅連絡')
     + '&input=text&text=' + encodeURIComponent(p.text + p.emoji);
 }
 function syncSentFromServer() {
-  fetch(EXEC + '?file=homesent&op=get').then(function(r){ return r.json(); }).then(function(d){
+  fetch(HOME_EXEC + '?file=homesent&op=get').then(function(r){ return r.json(); }).then(function(d){
     if (!d || !d.ok || !d.sent) return;
     Object.keys(d.sent).forEach(function(text){
       try { localStorage.setItem(sentKey(text), '1' + (d.sent[text] || '')); } catch (e) {}
